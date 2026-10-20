@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
+import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/brand/logo.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -80,16 +81,10 @@ class LoginScreen extends StatelessWidget {
                   // Кнопка Забули пароль?
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-
-                      },
-                      child: const Text(
-                        'Forgot password?',
-                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
-                      ),
-                    ),
+                    child: DefTextButton(text: 'Forgot password?', onPressed: () {}),
                   ),
+                  
+
                   const SizedBox(height: 24),
 
                   // Кнопка входу
@@ -110,18 +105,7 @@ class LoginScreen extends StatelessWidget {
                         "Don't have an account? ",
                         style: TextStyle(color: AppColors.textMain),
                       ),
-                      TextButton(
-                        onPressed: () {
-
-                        },
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                      DefTextButton(text: 'Sign Up', onPressed: () {}),
                     ],
                   ),
                 ],
