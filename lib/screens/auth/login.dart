@@ -59,21 +59,15 @@ class LoginScreen extends StatelessWidget {
                   const SizedBox(height: 32),
 
                   // Поле Email
-                  const Text(
-                    'Email Address',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMain, fontSize: 14),
-                  ),
-                  const DefTextField(
+                  const DefLabeledField(
+                    label: 'Email Address',
                     hintText: 'studioname@gmail.com',
                   ),
                   const SizedBox(height: 16),
 
                   // Поле Пароля
-                  const Text(
-                    'Password',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMain, fontSize: 14),
-                  ),
-                  const DefTextField(
+                  const DefLabeledField(
+                    label: 'Password',
                     hintText: '••••••••',
                     obscureText: true,
                   ),
