@@ -3,19 +3,11 @@ import '../../theme/colors.dart';
 
 // Поле вводу разом із текстовим підписом над ним
 class DefLabeledField extends StatelessWidget {
-  // Текст підпису (наприклад, "Email Address")
+
   final String label;
-  
-  // Підказка всередині поля (наприклад, "studioname@gmail.com")
   final String hintText;
-  
-  // Чи приховувати текст (для паролів)
   final bool obscureText;
-  
-  // Контролер для зчитування тексту
   final TextEditingController? controller;
-  
-  // Тип клавіатури
   final TextInputType keyboardType;
 
   const DefLabeledField({
@@ -30,12 +22,11 @@ class DefLabeledField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      // Відступ знизу, щоб поля не злипалися одне з одним
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start, // Вирівнюємо підпис по лівому краю
         children: [
-          // 1. Текстовий підпис
+          // Текстовий підпис
           Text(
             label,
             style: const TextStyle(
@@ -44,12 +35,12 @@ class DefLabeledField extends StatelessWidget {
               fontSize: 14,
             ),
           ),
-          const SizedBox(height: 8), // Відступ між підписом і полем
+          const SizedBox(height: 8),
           
-          // 2. Саме поле вводу (з усіма налаштуваннями з попереднього кроку)
+          // Саме поле вводу
           Theme(
             data: Theme.of(context).copyWith(
-              hoverColor: Colors.transparent, // Прибираємо сіре наведення
+              hoverColor: Colors.transparent,
             ),
             child: TextField(
               controller: controller,
