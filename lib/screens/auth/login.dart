@@ -4,6 +4,7 @@ import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
+import '../../screens/auth/register.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -54,10 +55,14 @@ class LoginScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text("Don't have an account? ", style: TextStyle(color: AppColors.textGrey)),
+              const Text("Don't have an account? ", style: TextStyle(color: AppColors.textMain)),
               DefTextButton(
                 text: 'Sign Up',
                 onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const RegisterScreen()),
+                  );
                 },
               ),
             ],
