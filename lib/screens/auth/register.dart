@@ -51,7 +51,7 @@ class RegisterScreen extends StatelessWidget {
             onPressed: () {
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
 
           // Логін
           Row(
@@ -59,7 +59,7 @@ class RegisterScreen extends StatelessWidget {
             children: [
               const Text("Already have an account?", style: TextStyle(color: AppColors.textMain)),
               DefTextButton(
-                text: 'Sign Up',
+                text: 'Sign In',
                 onPressed: () {
                   Navigator.push(
                     context,

@@ -5,6 +5,7 @@ import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
 import '../../screens/auth/register.dart';
+import '../../screens/auth/forgot_pass.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -38,6 +39,10 @@ class LoginScreen extends StatelessWidget {
             child: DefTextButton(
               text: 'Forgot Password?',
               onPressed: () {
+                    Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const ForgotPassScreen()),
+                  );
               },
             ),
           ),
@@ -49,13 +54,13 @@ class LoginScreen extends StatelessWidget {
             onPressed: () {
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
 
           // Реєстрація
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text("Don't have an account? ", style: TextStyle(color: AppColors.textMain)),
+              const Text("Don't have an account?", style: TextStyle(color: AppColors.textMain)),
               DefTextButton(
                 text: 'Sign Up',
                 onPressed: () {

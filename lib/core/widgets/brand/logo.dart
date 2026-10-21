@@ -32,7 +32,7 @@ class Logo extends StatelessWidget {
           'ShootBook',
           style: TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w900,
             color: AppColors.textHeading,
           ),
         ),

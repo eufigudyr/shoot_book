@@ -63,7 +63,11 @@ class AuthForm extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textMain, fontSize: 14),
+                    style: const TextStyle(
+                    color: AppColors.textMain, 
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
