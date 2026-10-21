@@ -3,111 +3,69 @@ import '../../core/theme/colors.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
-import '../../core/widgets/brand/logo.dart';
+import '../../core/widgets/forms/auth_form.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Center(
-          // Дозволяє прокручувати, якщо відкриється клавіатура
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Container(
-              // Макс ширина картки для десктопу
-              constraints: const BoxConstraints(maxWidth: 450),
-              padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 40.0),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textHeading.withOpacity(0.05),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min, // Картка займає лише потрібну висоту
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Лого та назва
-                  const Logo(),
-                  const SizedBox(height: 16),
+    return AuthForm(
+      title: 'Welcome Back',
+      subtitle: 'Sign in to manage your photoshoots',
+     
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Поля вводу з підписами
+          const DefLabeledField(
+            label: 'Email Address',
+            hintText: 'studioname@gmail.com',
+            keyboardType: TextInputType.emailAddress,
+          ),
+          
+          const DefLabeledField(
+            label: 'Password',
+            hintText: '••••••••',
+            obscureText: true,
+          ),
 
-                  // Заголовок
-                  const Text(
-                    'Welcome Back',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textHeading,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Log in to continue managing your shoots',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textMain, fontSize: 14),
-                  ),
-                  const SizedBox(height: 32),
 
-                  // Поле Email
-                  const DefLabeledField(
-                    label: 'Email Address',
-                    hintText: 'studioname@gmail.com',
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Поле Пароля
-                  const DefLabeledField(
-                    label: 'Password',
-                    hintText: '••••••••',
-                    obscureText: true,
-                  ),
-
-                  // Кнопка Забули пароль?
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: DefTextButton(text: 'Forgot password?', onPressed: () {}),
-                  ),
-                  
-
-                  const SizedBox(height: 24),
-
-                  // Кнопка входу
-                  DefPrimaryButton(
-                    text: 'Sign In',
-                    onPressed: () {
-
-                    },
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // Перехід на реєстрацію
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        "Don't have an account? ",
-                        style: TextStyle(color: AppColors.textMain),
-                      ),
-                      DefTextButton(text: 'Sign Up', onPressed: () {}),
-                    ],
-                  ),
-                ],
-              ),
+          // Кнопка "Забули пароль?"
+          Align(
+            alignment: Alignment.centerRight,
+            child: DefTextButton(
+              text: 'Forgot Password?',
+              onPressed: () {
+              },
             ),
           ),
-        ),
+          const SizedBox(height: 16),
+
+          // Головна кнопка
+          DefPrimaryButton(
+            text: 'Sign In',
+            onPressed: () {
+            },
+          ),
+          const SizedBox(height: 24),
+
+          // Реєстрація
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text("Don't have an account? ", style: TextStyle(color: AppColors.textGrey)),
+              DefTextButton(
+                text: 'Sign Up',
+                onPressed: () {
+                },
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
+
+

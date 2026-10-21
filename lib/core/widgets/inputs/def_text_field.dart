@@ -24,20 +24,20 @@ class DefLabeledField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, // Вирівнюємо підпис по лівому краю
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Текстовий підпис
           Text(
             label,
             style: const TextStyle(
-              fontWeight: FontWeight.w600, 
+              fontWeight: FontWeight.w700, 
               color: AppColors.textMain, 
               fontSize: 14,
             ),
           ),
           const SizedBox(height: 8),
           
-          // Саме поле вводу
+          // Поле вводу
           Theme(
             data: Theme.of(context).copyWith(
               hoverColor: Colors.transparent,
