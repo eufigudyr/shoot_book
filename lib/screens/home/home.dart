@@ -16,7 +16,6 @@ class HomeScreen extends StatelessWidget
       backgroundColor: AppColors.background,
       floatingActionButton: AddShootButton(
         onPressed: () {
-          // Тут буде логіка створення зйомки
         },
       ),
 
