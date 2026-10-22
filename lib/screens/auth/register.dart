@@ -5,6 +5,7 @@ import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
 import '../../screens/auth/login.dart';
+import '../../screens/home/home.dart';
 
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
@@ -49,7 +50,11 @@ class RegisterScreen extends StatelessWidget {
           DefPrimaryButton(
             text: 'Sign Up',
             onPressed: () {
-            },
+                    Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomeScreen()),
+                  );
+            }
           ),
           const SizedBox(height: 8),
 
