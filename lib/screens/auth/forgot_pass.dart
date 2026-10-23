@@ -3,7 +3,6 @@ import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
-import '../../screens/auth/login.dart';
 
 class ForgotPassScreen extends StatelessWidget {
   const ForgotPassScreen({super.key});
@@ -39,12 +38,9 @@ class ForgotPassScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DefTextButton(
-                text: 'Back to Sign In',
+                text: 'Back',
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  );
+                  Navigator.pop(context);
                 },
               ),
             ],

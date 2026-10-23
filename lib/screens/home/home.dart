@@ -21,8 +21,7 @@ class HomeScreen extends StatelessWidget
 
       body: Row(
         children: [
-          const AppSidebar(),   
-          // Права частина
+        const AppSidebar(currentIndex: 0),   
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(32.0),
@@ -31,18 +30,9 @@ class HomeScreen extends StatelessWidget
                 children: [
                   const CalendarHeader(),
                   const SizedBox(height: 32),
-
                   Expanded(
-                    child: Stack(
-                      children: [
-                        // Календар
-                        const Positioned.fill(
-                          child: DayCalendarGrid(),
-                        ),
-                        
-                      ],
-                    ),
-                  ),
+                    child: const DayCalendarGrid(),
+                    ),     
                 ],
               ),
             ),

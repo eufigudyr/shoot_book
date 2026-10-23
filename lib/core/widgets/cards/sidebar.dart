@@ -2,10 +2,16 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/widgets/brand/logo.dart';
 import '../../../core/widgets/cards/user_profile_sidebar.dart';
+import '../../../screens/home/home.dart'; 
+import '../../../screens/profile/profile.dart'; 
 
 // Бічна панель навігації
-class AppSidebar extends StatelessWidget {
-  const AppSidebar({super.key});
+class AppSidebar extends StatelessWidget 
+{
+  // Яка вкладка зараз активна
+  final int currentIndex; 
+
+  const AppSidebar({super.key, this.currentIndex = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +20,6 @@ class AppSidebar extends StatelessWidget {
       color: AppColors.surface,
       child: Column(
         children: [
-          
           // Верхня частина з лого
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24.0, horizontal: 24.0),
@@ -31,11 +36,68 @@ class AppSidebar extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               children: [
-                _buildSidebarItem(Icons.calendar_today_outlined, 'Calendar', true),
-                _buildSidebarItem(Icons.inventory_2_outlined, 'Props', false),
-                _buildSidebarItem(Icons.location_on_outlined, 'Locations', false),
-                _buildSidebarItem(Icons.group_outlined, 'Participants', false),
-                _buildSidebarItem(Icons.manage_accounts_outlined, 'Profile', false),
+                // Calendar (індекс 0)
+                _buildSidebarItem(
+                  context: context,
+                  icon: Icons.calendar_today_outlined, 
+                  title: 'Calendar', 
+                  isActive: currentIndex == 0,
+                  onTap: () {
+                    // Якщо ми вже на головному екрані, нічого не робимо
+                    if (currentIndex != 0) {
+                      Navigator.pushReplacement(
+                        context, 
+                        MaterialPageRoute(builder: (context) => const HomeScreen())
+                      );
+                    }
+                  },
+                ),
+                
+                // Props (індекс 1)
+                _buildSidebarItem(
+                  context: context,
+                  icon: Icons.inventory_2_outlined, 
+                  title: 'Props', 
+                  isActive: currentIndex == 1,
+                  onTap: () {
+                  },
+                ),
+                
+                // Locations (індекс 2)
+                _buildSidebarItem(
+                  context: context,
+                  icon: Icons.location_on_outlined, 
+                  title: 'Locations', 
+                  isActive: currentIndex == 2,
+                  onTap: () {
+                  },
+                ),
+                
+                // Participants (індекс 3)
+                _buildSidebarItem(
+                  context: context,
+                  icon: Icons.group_outlined, 
+                  title: 'Participants', 
+                  isActive: currentIndex == 3,
+                  onTap: () {
+                  },
+                ),
+                
+                // Profile (індекс 4)
+                _buildSidebarItem(
+                  context: context,
+                  icon: Icons.manage_accounts_outlined, 
+                  title: 'Profile', 
+                  isActive: currentIndex == 4,
+                  onTap: () {
+                    if (currentIndex != 4) {
+                      Navigator.pushReplacement(
+                        context, 
+                        MaterialPageRoute(builder: (context) => const ProfileScreen())
+                      );
+                    }
+                  },
+                ),
               ],
             ),
           ),
@@ -46,7 +108,13 @@ class AppSidebar extends StatelessWidget {
   }
 
   // Cтворення пункту меню сайдбару
-  Widget _buildSidebarItem(IconData icon, String title, bool isActive) 
+  Widget _buildSidebarItem({
+    required BuildContext context,
+    required IconData icon, 
+    required String title, 
+    required bool isActive,
+    required VoidCallback onTap,
+  }) 
   {
     return Container(
       margin: const EdgeInsets.only(bottom: 8.0),
@@ -69,10 +137,10 @@ class AppSidebar extends StatelessWidget {
             title,
             style: TextStyle(
               color: isActive ? Colors.white : AppColors.textMain,
-              fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
-          onTap: () {},
+          onTap: onTap,
         ),
       ),
     );

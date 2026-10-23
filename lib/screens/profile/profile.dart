@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/colors.dart';
+import '../../screens/auth/login.dart';
+import '../../screens/profile/edit_profile_info.dart';
+import 'package:shoot_book/screens/auth/forgot_pass.dart';
+import '../../core/widgets/cards/sidebar.dart'; 
+import '../../core/widgets/cards/profile_avatar.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Row(
+        children: [
+          // Бічна панель (індекс 4)
+          const AppSidebar(currentIndex: 4), 
+
+          // Основна частина з карткою профілю
+          Expanded(
+            child: Center(
+              child: Container(
+                width: 400, 
+                padding: const EdgeInsets.all(32),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textHeading.withOpacity(0.05),
+                      blurRadius: 28,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const ProfileAvatar(initials: 'JS'),
+                    const SizedBox(height: 16),
+                    
+                    // Ім'я
+                    const Text(
+                      'Julia Studio',
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textHeading),
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(color: AppColors.borderUnfocused),
+                    const SizedBox(height: 16),
+
+                    _buildInfoRow('EMAIL', 'julia@studio.com'),
+                    const SizedBox(height: 12),
+                    _buildInfoRow('MEMBER SINCE', 'January 2026'),
+                    
+                    const SizedBox(height: 16),
+                    const Divider(color: AppColors.borderUnfocused),
+                    const SizedBox(height: 16),
+
+                    // Кнопка редагування
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        child: const Text('Edit Profile'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Кнопка зміни пароля
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const ForgotPassScreen()),
+                        );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        child: const Text('Change Password'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Кнопка виходу
+                    TextButton(
+                    onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const LoginScreen()),
+                        );
+                      },
+                      child: const Text(
+                        'Log Out',
+                        style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Допоміжний метод для створення рядка з даними
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.hintText, fontSize: 12, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          value,
+          style: const TextStyle(color: AppColors.textMain, fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
