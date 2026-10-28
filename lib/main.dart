@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'core/theme/colors.dart';
 import 'screens/auth/login.dart';
+import 'package:aptabase_flutter/aptabase_flutter.dart';
 
-void main() {
+void main() async 
+{
+  WidgetsFlutterBinding.ensureInitialized();
+  await Aptabase.init("A-EU-9039016423"); 
+
   runApp(const MyApp());
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 

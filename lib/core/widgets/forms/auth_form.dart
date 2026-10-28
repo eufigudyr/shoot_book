@@ -33,7 +33,7 @@ class AuthForm extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.textHeading.withOpacity(0.05),
+                    color: AppColors.textHeading.withValues(alpha: 0.05),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),

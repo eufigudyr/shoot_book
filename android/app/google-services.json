@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "298508110154",
+    "project_id": "shootbook-app",
+    "storage_bucket": "shootbook-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:298508110154:android:0affae65bf8a7943ba59b3",
+        "android_client_info": {
+          "package_name": "com.example.shoot_book"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB105DJNkZmGHOV-dKovKaqGl3paGkS2EA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

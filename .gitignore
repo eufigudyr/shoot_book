@@ -52,3 +52,23 @@ app.*.map.json
 .widget_preview/
 
 .vscode/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase_options.dart
+
+# Android signing
+android/key.properties
+*.jks
+*.keystore
+
+# Environment variables
+.env
+*.env
+
+# macOS
+.DS_Store
+
+# Xcode (якщо є)
+**/ios/Flutter/.last_build_id

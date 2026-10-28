@@ -4,6 +4,7 @@ import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
 
+
 class ForgotPassScreen extends StatelessWidget {
   const ForgotPassScreen({super.key});
 
