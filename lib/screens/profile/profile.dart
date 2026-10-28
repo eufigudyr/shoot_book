@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/colors.dart';
 import '../../screens/auth/login.dart';
 import '../../screens/profile/edit_profile_info.dart';
-import 'package:shoot_book/screens/auth/forgot_pass.dart';
+import '../../screens/profile/change_pass.dart';
 import '../../core/widgets/cards/sidebar.dart'; 
 import '../../core/widgets/cards/profile_avatar.dart';
 
@@ -87,7 +87,7 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: () {
                           Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const ForgotPassScreen()),
+                          MaterialPageRoute(builder: (context) => const ChangePassScreen()),
                         );
                         },
                         style: OutlinedButton.styleFrom(

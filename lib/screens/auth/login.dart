@@ -7,7 +7,8 @@ import '../../core/widgets/forms/auth_form.dart';
 import '../../screens/auth/register.dart';
 import '../../screens/auth/forgot_pass.dart';
 import '../../screens/home/home.dart';
-import 'package:aptabase_flutter/aptabase_flutter.dart';
+// import 'package:aptabase_flutter/aptabase_flutter.dart';
+// import 'package:sentry_flutter/sentry_flutter.dart';
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -53,11 +54,16 @@ class LoginScreen extends StatelessWidget {
           DefPrimaryButton(
             text: 'Sign In',
             onPressed: () {
-                    Aptabase.instance.trackEvent("sign_in_clicked"); 
                     Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const HomeScreen()),
                   );
+                //   try {
+                //   throw Exception('Test error for Sentry from ShootBook'); // Штучна помилка
+                // } catch (e, stackTrace) {
+                //   await Sentry.captureException(e, stackTrace: stackTrace); // Відправляємо в Sentry
+                //   // Після цього можна продовжити навігацію або показати повідомлення
+                // }
             },
           ),
           const SizedBox(height: 8),
