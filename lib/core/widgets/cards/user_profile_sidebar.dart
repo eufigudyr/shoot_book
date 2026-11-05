@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../theme/colors.dart';
+import 'profile_avatar.dart';
 
-// Віджет профілю користувача внизу сайдбару
-class SidebarProfile extends StatelessWidget 
-{
+class SidebarProfile extends StatelessWidget {
   const SidebarProfile({super.key});
 
   @override
-  Widget build(BuildContext context) 
-  {
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    final userName = user?.displayName ?? 'User';
+    final userPhoto = user?.photoURL;
+
     return Container(
-      margin: const EdgeInsets.all(24.0),
+      margin: const EdgeInsets.all(16.0),
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
         color: AppColors.background, 
@@ -18,29 +21,22 @@ class SidebarProfile extends StatelessWidget
       ),
       child: Row(
         children: [
-          
-          // Аватарка
-          Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Text(
-              'JS',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
+          ProfileAvatar(
+            name: userName,
+            photoUrl: userPhoto,
+            size: 36,
           ),
           const SizedBox(width: 12),
-          
-          // Ім'я
-          const Text(
-            'Julia Studio',
-            style: TextStyle(
-              color: AppColors.textMain,
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Text(
+              userName,
+              style: const TextStyle(
+                color: AppColors.textMain,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

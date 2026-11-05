@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
 
-// Поле вводу разом із текстовим підписом над ним
 class DefLabeledField extends StatelessWidget {
-
   final String label;
   final String hintText;
   final bool obscureText;
   final TextEditingController? controller;
   final TextInputType keyboardType;
+  final String? Function(String?)? validator;
 
   const DefLabeledField({
     super.key,
@@ -17,6 +16,7 @@ class DefLabeledField extends StatelessWidget {
     this.obscureText = false,
     this.controller,
     this.keyboardType = TextInputType.text,
+    this.validator,
   });
 
   @override
@@ -26,36 +26,24 @@ class DefLabeledField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Текстовий підпис
-          Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700, 
-              color: AppColors.textMain, 
-              fontSize: 14,
-            ),
-          ),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMain, fontSize: 14)),
           const SizedBox(height: 8),
-          
-          // Поле вводу
           Theme(
-            data: Theme.of(context).copyWith(
-              hoverColor: Colors.transparent,
-            ),
-            child: TextField(
+            data: Theme.of(context).copyWith(hoverColor: Colors.transparent),
+
+            child: TextFormField( 
               controller: controller,
               obscureText: obscureText,
               keyboardType: keyboardType,
-              style: const TextStyle(color: AppColors.textMain), 
+              validator: validator, 
+              style: const TextStyle(color: AppColors.textMain),
+             
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: const TextStyle(color: AppColors.hintText),
-                
                 filled: true,
                 fillColor: AppColors.surface,
-                
                 contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: AppColors.borderUnfocused),
@@ -65,6 +53,8 @@ class DefLabeledField extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: AppColors.primary, width: 2),
                 ),
+                
+                errorStyle: const TextStyle(color: Colors.redAccent, fontSize: 12),
               ),
             ),
           ),

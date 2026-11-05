@@ -3,11 +3,19 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'core/theme/colors.dart';
 import 'screens/auth/login.dart';
 import 'package:aptabase_flutter/aptabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import '../../screens/home/home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Aptabase.init("A-EU-9039016423");
+
+    await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   await SentryFlutter.init(
     (options) {
@@ -31,7 +39,9 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Inter', 
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
       ),
-      home: const LoginScreen(),
+      home: FirebaseAuth.instance.currentUser != null 
+    ? const HomeScreen() // Якщо є сеанс - на головну
+    : const LoginScreen(), // Якщо нема - на логін
     );
   }
 }

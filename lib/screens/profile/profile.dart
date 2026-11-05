@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme/colors.dart';
 import '../../screens/auth/login.dart';
 import '../../screens/profile/edit_profile_info.dart';
 import '../../screens/profile/change_pass.dart';
 import '../../core/widgets/cards/sidebar.dart'; 
 import '../../core/widgets/cards/profile_avatar.dart';
+import '../../core/repositories/auth_repository.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final user = FirebaseAuth.instance.currentUser;
+    final userName = user?.displayName ?? 'User';
+    final userPhoto = user?.photoURL;
+    final userEmail = user?.email ?? 'Немає email';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Row(
         children: [
-          // Бічна панель (індекс 4)
           const AppSidebar(currentIndex: 4), 
 
           // Основна частина з карткою профілю
@@ -38,19 +45,19 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const ProfileAvatar(initials: 'JS'),
+                    ProfileAvatar(name: userName, photoUrl: userPhoto),
                     const SizedBox(height: 16),
                     
                     // Ім'я
-                    const Text(
-                      'Julia Studio',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textHeading),
+                    Text(
+                      userName,
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textHeading),
                     ),
                     const SizedBox(height: 16),
                     const Divider(color: AppColors.borderUnfocused),
                     const SizedBox(height: 16),
 
-                    _buildInfoRow('EMAIL', 'julia@studio.com'),
+                    _buildInfoRow('EMAIL', userEmail),
                     const SizedBox(height: 12),
                     _buildInfoRow('MEMBER SINCE', 'January 2026'),
                     
@@ -103,15 +110,20 @@ class ProfileScreen extends StatelessWidget {
 
                     // Кнопка виходу
                     TextButton(
-                    onPressed: () {
-                        Navigator.push(
+                      onPressed: () async {
+                        await AuthRepository().signOut(); 
+                        
+                        if (!context.mounted) return;
+
+                        Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(builder: (context) => const LoginScreen()),
+                          (route) => false,
                         );
                       },
                       child: const Text(
                         'Log Out',
-                        style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Colors.redAccent),
                       ),
                     ),
                   ],

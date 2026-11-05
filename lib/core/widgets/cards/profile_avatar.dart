@@ -2,23 +2,42 @@ import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
 
 class ProfileAvatar extends StatelessWidget {
-  final String initials;
+  final String name;
+  final String? photoUrl;
   final double size;
   final bool showEditIcon;
 
   const ProfileAvatar({
     super.key,
-    required this.initials,
+    required this.name,
+    this.photoUrl,
     this.size = 90.0,
-    this.showEditIcon = false,
+    this.showEditIcon = false
   });
 
+  String _getInitials(String name) 
+  {
+    if (name.trim().isEmpty) return '?';
+    List<String> words = name.trim().split(' ');
+
+    if (words.length >= 2) 
+    {
+      return '${words[0][0]}${words[1][0]}'.toUpperCase();
+    }
+    return name.substring(0, 1).toUpperCase();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) 
+  {
+    final bool hasPhoto = photoUrl != null && 
+                      photoUrl!.isNotEmpty && 
+                      !photoUrl!.contains('1x1.png');
+
     return Stack(
       alignment: Alignment.bottomRight,
       children: [
-        // Коло з ініціалами
+        // Коло
         Container(
           width: size,
           height: size,
@@ -27,13 +46,39 @@ class ProfileAvatar extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: Text(
-            initials,
-            style: TextStyle(
-              color: Colors.white, 
-              fontSize: size * 0.35, 
-              fontWeight: FontWeight.bold,
-            ),
+          
+          child: ClipOval(
+            child: hasPhoto ? Image.network(
+                    photoUrl!,
+                    key: ValueKey(photoUrl),
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+  
+                    errorBuilder: (context, error, stackTrace) {
+                      return Center(
+                        child: Text(
+                          _getInitials(name),
+                          style: TextStyle(
+                            color: Colors.white, 
+                            fontSize: size * 0.35, 
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    },
+                  )
+
+                : Center(
+                    child: Text(
+                      _getInitials(name),
+                      style: TextStyle(
+                        color: Colors.white, 
+                        fontSize: size * 0.35, 
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
           ),
         ),
         
