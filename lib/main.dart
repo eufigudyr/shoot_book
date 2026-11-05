@@ -19,7 +19,7 @@ Future<void> main() async {
 
   await SentryFlutter.init(
     (options) {
-      options.dsn = 'https://11450806b4468e36f996913c79c92044@o4512334720401408.ingest.de.sentry.io/4512334735343696'; // Вставте скопійований DSN
+      options.dsn = 'https://11450806b4468e36f996913c79c92044@o4512334720401408.ingest.de.sentry.io/4512334735343696';
       options.tracesSampleRate = 1.0;
     },
 
