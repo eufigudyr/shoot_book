@@ -13,7 +13,7 @@ Future<void> main() async {
 
   await Aptabase.init("A-EU-9039016423");
 
-    await Firebase.initializeApp(
+  await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
@@ -40,8 +40,8 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
       ),
       home: FirebaseAuth.instance.currentUser != null 
-    ? const HomeScreen() // Якщо є сеанс - на головну
-    : const LoginScreen(), // Якщо нема - на логін
+        ? const HomeScreen() // Якщо є сеанс - на головну
+        : const LoginScreen(), // Якщо нема - на логін
     );
   }
 }

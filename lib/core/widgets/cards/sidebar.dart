@@ -4,6 +4,10 @@ import '../../../core/widgets/brand/logo.dart';
 import '../../../core/widgets/cards/user_profile_sidebar.dart';
 import '../../../screens/home/home.dart'; 
 import '../../../screens/profile/profile.dart'; 
+import '../../../screens/props/props_screen.dart';
+import '../../../screens/location/locations_screen.dart';
+import '../../../screens/participants/participants_screen.dart';
+
 
 // Бічна панель навігації
 class AppSidebar extends StatelessWidget 
@@ -43,7 +47,6 @@ class AppSidebar extends StatelessWidget
                   title: 'Calendar', 
                   isActive: currentIndex == 0,
                   onTap: () {
-                    // Якщо ми вже на головному екрані, нічого не робимо
                     if (currentIndex != 0) {
                       Navigator.pushReplacement(
                         context, 
@@ -60,9 +63,15 @@ class AppSidebar extends StatelessWidget
                   title: 'Props', 
                   isActive: currentIndex == 1,
                   onTap: () {
+                    if (currentIndex != 1) {
+                      Navigator.pushReplacement(
+                        context, 
+                        MaterialPageRoute(builder: (context) => const PropsScreen())
+                      );
+                    }
                   },
                 ),
-                
+                                
                 // Locations (індекс 2)
                 _buildSidebarItem(
                   context: context,
@@ -70,6 +79,12 @@ class AppSidebar extends StatelessWidget
                   title: 'Locations', 
                   isActive: currentIndex == 2,
                   onTap: () {
+                    if (currentIndex != 2) {
+                      Navigator.pushReplacement(
+                        context, 
+                        MaterialPageRoute(builder: (context) => const LocationsScreen())
+                      );
+                    }
                   },
                 ),
                 
@@ -80,6 +95,12 @@ class AppSidebar extends StatelessWidget
                   title: 'Participants', 
                   isActive: currentIndex == 3,
                   onTap: () {
+                    if (currentIndex != 3) {
+                      Navigator.pushReplacement(
+                        context, 
+                        MaterialPageRoute(builder: (context) => const ParticipantsScreen())
+                      );
+                    }
                   },
                 ),
                 

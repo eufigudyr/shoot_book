@@ -8,6 +8,7 @@ class DefLabeledField extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
+  final int maxLines;
 
   const DefLabeledField({
     super.key,
@@ -17,6 +18,7 @@ class DefLabeledField extends StatelessWidget {
     this.controller,
     this.keyboardType = TextInputType.text,
     this.validator,
+    this.maxLines = 1,
   });
 
   @override
@@ -36,6 +38,7 @@ class DefLabeledField extends StatelessWidget {
               obscureText: obscureText,
               keyboardType: keyboardType,
               validator: validator, 
+              maxLines: maxLines,
               style: const TextStyle(color: AppColors.textMain),
              
               decoration: InputDecoration(
