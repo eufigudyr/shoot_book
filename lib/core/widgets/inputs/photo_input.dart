@@ -42,7 +42,7 @@ class PhotoUploadField extends StatelessWidget {
                     color: AppColors.background,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       style: imageUrl == null ? BorderStyle.solid : BorderStyle.none,
                     ),
                     image: imageUrl != null

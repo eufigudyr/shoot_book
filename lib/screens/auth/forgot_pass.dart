@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
-import '../../core/repositories/auth_repository.dart';
+import '../../core/providers/auth_provider.dart';
 class ForgotPassScreen extends StatefulWidget {
   const ForgotPassScreen({super.key});
 
@@ -15,8 +16,6 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  bool _isLoading = false;
-  final _authRepo = AuthRepository();
 
   @override
   void dispose() {
@@ -27,43 +26,32 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
   Future<void> _handleResetPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.resetPassword(_emailController.text);
 
-    try {
-      await _authRepo.resetPassword(_emailController.text);
-
+    if (success) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Лист із посиланням для скидання пароля надіслано на вашу пошту!'),
+          content: Text('Лист із посиланням для скидання пароля надіслано!'),
           backgroundColor: Colors.green,
         ),
       );
-
       Navigator.pop(context);
-
-    } catch (e) {
+    } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')), 
+          content: Text(authProvider.errorMessage ?? 'Помилка'),
           backgroundColor: Colors.redAccent,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthProvider>().isLoading;
     return AuthForm(
       title: 'Forgot Password?',
       subtitle: 'Enter your email and we will send you a reset link',
@@ -93,7 +81,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
             const SizedBox(height: 24),
 
             // Кнопка відправки або спінер
-            _isLoading 
+            isLoading 
                 ? const Center(child: CircularProgressIndicator())
                 : DefPrimaryButton(
                     text: 'Send Reset Link',

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
-import '../../core/repositories/auth_repository.dart';
 import 'package:aptabase_flutter/aptabase_flutter.dart';
+import '../../core/providers/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -20,8 +21,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _isLoading = false;
-  final _authRepo = AuthRepository();
 
   @override
   void dispose() {
@@ -35,49 +34,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    final authProvider = context.read<AuthProvider>();
 
-    try {
-      await _authRepo.signUp(
-        name: _nameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+    final success = await authProvider.signUp(
+      _nameController.text,
+      _emailController.text,
+      _passwordController.text,
+    );
 
+    if (success) {
       Aptabase.instance.trackEvent("user_registered");
-
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Реєстрація успішна! Тепер ви можете увійти.'),
           backgroundColor: Colors.green,
         ),
       );
-
       Navigator.pop(context);
-
-    } catch (e) {
+    } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')), 
+          content: Text(authProvider.errorMessage ?? 'Помилка реєстрації'),
           backgroundColor: Colors.redAccent,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthProvider>().isLoading;
     return AuthForm(
       title: 'Create Account',
       subtitle: 'Join us to manage your photoshoots',
@@ -156,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 24),
 
             // Кнопка реєстрації
-            _isLoading 
+            isLoading 
                 ? const Center(child: CircularProgressIndicator())
                 : DefPrimaryButton(
                     text: 'Sign Up',

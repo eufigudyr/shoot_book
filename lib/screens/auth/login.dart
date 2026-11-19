@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
@@ -7,8 +8,8 @@ import '../../core/widgets/forms/auth_form.dart';
 import '../../screens/auth/register.dart';
 import '../../screens/auth/forgot_pass.dart';
 import '../../screens/home/home.dart';
-import '../../core/repositories/auth_repository.dart';
 import 'package:aptabase_flutter/aptabase_flutter.dart';
+import '../../core/providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,8 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
-  final _authRepo = AuthRepository();
 
   @override
   void dispose() {
@@ -33,48 +32,38 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    final authProvider = context.read<AuthProvider>();
 
-    try {
-      await _authRepo.signIn(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+    final success = await authProvider.signIn(
+      _emailController.text,
+      _passwordController.text,
+    );
 
+    if (success) {
       Aptabase.instance.trackEvent("user_logged_in");
-
       if (!mounted) return;
-
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
-
-    } catch (e) {
+    } else {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')), 
+          content: Text(authProvider.errorMessage ?? 'Помилка входу'),
           backgroundColor: Colors.redAccent,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    final isLoading = authProvider.isLoading;
+
     return AuthForm(
       title: 'Welcome Back',
       subtitle: 'Sign in to manage your photoshoots',
@@ -134,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 16),
 
             // Кнопка входу або спінер
-            _isLoading 
+              isLoading 
                 ? const Center(child: CircularProgressIndicator())
                 : DefPrimaryButton(
                     text: 'Sign In',
