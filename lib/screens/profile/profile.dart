@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/colors.dart';
-import '../../screens/auth/login.dart';
 import '../../screens/profile/edit_profile_info.dart';
 import '../../screens/profile/change_pass.dart';
+import '../../screens/auth/login.dart';
 import '../../core/widgets/cards/sidebar.dart'; 
 import '../../core/widgets/cards/profile_avatar.dart';
-import '../../core/repositories/auth_repository.dart';
+import '../../core/providers/auth_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -14,10 +14,19 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final user = FirebaseAuth.instance.currentUser;
-    final userName = user?.displayName ?? 'User';
-    final userPhoto = user?.photoURL;
-    final userEmail = user?.email ?? 'Немає email';
+    final authProvider = context.watch<AppAuthProvider>();
+    final user = authProvider.user;
+
+if (user == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(child: CircularProgressIndicator()), 
+      );
+    }
+
+    final userName = user.displayName ?? 'User';
+    final userPhoto = user.photoURL;
+    final userEmail = user.email ?? 'Немає email';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -111,12 +120,13 @@ class ProfileScreen extends StatelessWidget {
                     // Кнопка виходу
                     TextButton(
                       onPressed: () async {
-                        await AuthRepository().signOut(); 
+                        // очищаємо юзера в провайдері
+                        await context.read<AppAuthProvider>().signOut();
                         
                         if (!context.mounted) return;
-
-                        Navigator.pushAndRemoveUntil(
-                          context,
+                        
+                        // очищення стеку навігації, перехід на логін
+                        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                           MaterialPageRoute(builder: (context) => const LoginScreen()),
                           (route) => false,
                         );

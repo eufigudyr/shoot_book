@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../theme/colors.dart';
 import 'profile_avatar.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 class SidebarProfile extends StatelessWidget {
   const SidebarProfile({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final authProvider = context.watch<AppAuthProvider>();
+    final user = authProvider.user;
+
     final userName = user?.displayName ?? 'User';
     final userPhoto = user?.photoURL;
 

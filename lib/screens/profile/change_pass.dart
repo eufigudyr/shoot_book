@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/def_primary_button.dart';
 import '../../core/widgets/buttons/def_text_button.dart';
 import '../../core/widgets/forms/auth_form.dart';
-import '../../core/repositories/auth_repository.dart';
 import '../../screens/auth/login.dart';
+import '../../core/providers/auth_provider.dart';
 
 class ChangePassScreen extends StatefulWidget {
   const ChangePassScreen({super.key});
@@ -18,9 +19,6 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
   
   final _oldPassController = TextEditingController();
   final _newPassController = TextEditingController();
-  
-  bool _isLoading = false;
-  final _authRepo = AuthRepository();
 
   @override
   void dispose() {
@@ -29,21 +27,17 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
     super.dispose();
   }
 
-  Future<void> _handleChangePassword() async {
+   Future<void> _handleChangePassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    final authProvider = context.read<AppAuthProvider>();
+    final success = await authProvider.changePassword(
+      _oldPassController.text,
+      _newPassController.text,
+    );
 
-    try {
-      await _authRepo.changePasswordWithReauth(
-        oldPassword: _oldPassController.text,
-        newPassword: _newPassController.text,
-      );
-
+    if (success) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Пароль успішно змінено!'),
@@ -51,17 +45,16 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
         ),
       );
       Navigator.pop(context);
-
-    } catch (e) {
+    } else {
       if (!mounted) return;
-      String errorMsg = e.toString().replaceAll('Exception: ', '');
+      final errorMsg = authProvider.errorMessage ?? 'Помилка';
       
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(errorMsg), backgroundColor: Colors.redAccent),
       );
 
-      if (errorMsg.contains('увійдіть знову')) {
-        await AuthRepository().signOut();
+      if (errorMsg.contains('Увійдіть знову')) {
+        await authProvider.signOut();
         if (!mounted) return;
         Navigator.pushAndRemoveUntil(
           context,
@@ -69,17 +62,12 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
           (route) => false,
         );
       }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final _isLoading = context.watch<AppAuthProvider>().isLoading;
     return AuthForm(
       title: 'Reset Password',
       subtitle: 'Enter your old and new passwords.',

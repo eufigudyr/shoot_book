@@ -21,7 +21,7 @@ Future<void> main() async {
     },
     appRunner: () => runApp(
       ChangeNotifierProvider(
-        create: (_) => AuthProvider(),
+        create: (_) => AppAuthProvider(),
         child: const MyApp(),
       ),
     ),
@@ -41,7 +41,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
       ),
 
-      home: Consumer<AuthProvider>(
+      home: Consumer<AppAuthProvider>(
         builder: (context, auth, child) {
           if (auth.isAuthenticated) {
             return const HomeScreen();

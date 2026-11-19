@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../repositories/auth_repository.dart';
 
-class AuthProvider extends ChangeNotifier {
+class AppAuthProvider extends ChangeNotifier {
   final AuthRepository _authRepository = AuthRepository();
 
   User? _user;
@@ -14,7 +14,7 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _user != null;
 
-  AuthProvider() {
+  AppAuthProvider() {
     // Слухаємо зміни стану авторизації
     FirebaseAuth.instance.authStateChanges().listen((User? user) {
       _user = user;
@@ -65,6 +65,46 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       await _authRepository.resetPassword(email);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> updateProfile({String? newName, String? newPhotoUrl}) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authRepository.updateProfile(newName: newName, newPhotoUrl: newPhotoUrl);
+      _user = FirebaseAuth.instance.currentUser; 
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> changePassword(String oldPassword, String newPassword) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authRepository.changePasswordWithReauth(
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+      );
       _isLoading = false;
       notifyListeners();
       return true;

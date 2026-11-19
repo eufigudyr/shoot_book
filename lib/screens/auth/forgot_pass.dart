@@ -26,7 +26,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
   Future<void> _handleResetPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final authProvider = context.read<AuthProvider>();
+    final authProvider = context.read<AppAuthProvider>();
     final success = await authProvider.resetPassword(_emailController.text);
 
     if (success) {
@@ -51,7 +51,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<AuthProvider>().isLoading;
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
     return AuthForm(
       title: 'Forgot Password?',
       subtitle: 'Enter your email and we will send you a reset link',

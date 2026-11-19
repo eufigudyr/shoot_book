@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shoot_book/screens/profile/profile.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/cards/profile_avatar.dart';
 import '../../core/widgets/buttons/cancel_button.dart';
 import '../../core/widgets/buttons/save_button.dart';
 import '../../core/widgets/cards/sidebar.dart';
-import '../../core/repositories/auth_repository.dart';
 import '../../core/widgets/forms/avatar_picker.dart';
+import '../../core/providers/auth_provider.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -19,16 +18,16 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
-  final _authRepo = AuthRepository();
   
   String? _selectedPhotoUrl;
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
 
-    final user = FirebaseAuth.instance.currentUser;
+    final authProvider = context.read<AppAuthProvider>();
+    final user = authProvider.user;
+
     _nameController.text = user?.displayName ?? '';
     _selectedPhotoUrl = user?.photoURL;
   }
@@ -39,36 +38,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _handleSave() async {
-    setState(() => _isLoading = true);
-    try {
-      await _authRepo.updateProfile(
-        newName: _nameController.text,
-        newPhotoUrl: _selectedPhotoUrl, 
-      );
-      
-      await Future.delayed(const Duration(milliseconds: 500)); 
-      
+Future<void> _handleSave() async {
+    final authProvider = context.read<AppAuthProvider>();
+    
+    final success = await authProvider.updateProfile(
+      newName: _nameController.text,
+      newPhotoUrl: _selectedPhotoUrl,
+    );
+
+    if (success) {
       if (!mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const ProfileScreen()),
-      );
-      
-    } 
-    catch (e) 
-    {
+      Navigator.pop(context);
+    } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')), 
+          content: Text(authProvider.errorMessage ?? 'Помилка'),
           backgroundColor: Colors.redAccent,
         ),
       );
-    } 
-    finally 
-    {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -92,6 +80,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) 
   {
+    final _isLoading = context.watch<AppAuthProvider>().isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Row(
