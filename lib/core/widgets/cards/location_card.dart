@@ -34,6 +34,7 @@ class LocationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Зображення
+        if (imageUrl.isNotEmpty) ...[
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             child: Image.network(
@@ -50,7 +51,18 @@ class LocationCard extends StatelessWidget {
               ),
             ),
           ),
-          
+        ] else ...[
+            // заглушка, якщо фото немає
+            Container(
+              height: 180,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: const Center(child: Icon(Icons.image, color: AppColors.hintText, size: 40)),
+            ),
+          ],
           // Контент
           Padding(
             padding: const EdgeInsets.all(16.0),

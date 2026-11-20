@@ -72,12 +72,12 @@ class PhotoUploadField extends StatelessWidget {
                 ),
 
                 //  Хрестик
-                if (imageUrl != null && onRemove != null)
+                if (imageUrl != null && imageUrl!.isNotEmpty && onRemove != null)
                   Positioned(
                     top: 0,
                     right: 0,
                     child: GestureDetector(
-                      onTap: onRemove, // колбек видалення
+                      onTap: onRemove,
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(

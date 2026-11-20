@@ -8,6 +8,7 @@ import 'package:aptabase_flutter/aptabase_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/location_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,12 +21,15 @@ Future<void> main() async {
       options.tracesSampleRate = 1.0;
     },
     appRunner: () => runApp(
-      ChangeNotifierProvider(
-        create: (_) => AppAuthProvider(),
-        child: const MyApp(),
-      ),
-    ),
-  );
+  MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => AppAuthProvider()),
+      ChangeNotifierProvider(create: (_) => LocationProvider()..loadLocations()), 
+    ],
+    child: const MyApp(),
+  ),
+)
+);
 }
 
 class MyApp extends StatelessWidget {

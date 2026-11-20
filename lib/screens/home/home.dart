@@ -8,7 +8,6 @@ import '../../core/widgets/cards/month_calendar_grid.dart';
 import '../../core/widgets/cards/year_calendar_grid.dart';
 import '../../core/widgets/buttons/add_shoot_button.dart';
 import 'add_shoot_screen.dart';
-import 'edit_shoot_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -80,7 +80,7 @@ Future<void> _handleSave() async {
   @override
   Widget build(BuildContext context) 
   {
-    final _isLoading = context.watch<AppAuthProvider>().isLoading;
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Row(
@@ -147,7 +147,7 @@ Future<void> _handleSave() async {
                         AppCancelButton(
                           onPressed: () => Navigator.pop(context),
                         ),
-                        _isLoading 
+                        isLoading 
                             ? const CircularProgressIndicator()
                             : AppSaveButton(
                                 onPressed: _handleSave,

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/widgets/forms/forms_screen_layout.dart';
 import '../../core/widgets/inputs/photo_input.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/cancel_button.dart';
 import '../../core/widgets/buttons/save_button.dart';
+import '../../core/providers/location_provider.dart';
+import '../../core/models/location_model.dart';
 
 class AddLocationScreen extends StatefulWidget {
   const AddLocationScreen({super.key});
@@ -26,11 +30,26 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
     super.dispose();
   }
 
+  void _saveLocation() {
+  final newLocation = LocationModel(
+    title: _nameController.text,
+    subtitle: _addressController.text,
+    notes: _notesController.text,
+    imageUrl: _imageUrl ?? '',
+  );
+
+  // Зберігаємо через провайдер
+  context.read<LocationProvider>().addLocation(newLocation);
+  
+  Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return FormScreenLayout(
       title: 'Add Location',
       activeSidebarIndex: 2,
+      
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -39,7 +58,7 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
           ),
           AppSaveButton(
             onPressed: () {
-              // TODO: Збереження локації
+              _saveLocation();
             },
           ),
         ],

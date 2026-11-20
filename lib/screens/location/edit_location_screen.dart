@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:shoot_book/core/widgets/buttons/cancel_button.dart';
-import 'package:shoot_book/core/widgets/buttons/delete_button.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/widgets/buttons/save_changes_button.dart';
 import '../../core/widgets/forms/forms_screen_layout.dart';
 import '../../core/widgets/inputs/photo_input.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/forms/delete_confirm_form.dart';
+import '../../core/widgets/buttons/cancel_button.dart';
+import '../../core/widgets/buttons/delete_button.dart';
+import '../../core/providers/location_provider.dart';
+import '../../core/models/location_model.dart';
 
 class EditLocationScreen extends StatefulWidget {
-  final Map<String, dynamic> locationData;
-  const EditLocationScreen({super.key, required this.locationData});
+  final int locationIndex;
+  final LocationModel locationData;
+
+  const EditLocationScreen({
+    super.key, 
+    required this.locationData,
+    required this.locationIndex,
+    });
 
   @override
   State<EditLocationScreen> createState() => _EditLocationScreenState();
@@ -22,24 +32,46 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
   late String? _imageUrl;
 
   @override
-  void initState() {
+  void initState() 
+  {
     super.initState();
-    _nameController = TextEditingController(text: widget.locationData['title']);
-    _addressController = TextEditingController(text: widget.locationData['subtitle']);
-    _notesController = TextEditingController(text: widget.locationData['extraInfo']);
-    _imageUrl = widget.locationData['imageUrl'];
+    _nameController = TextEditingController(text: widget.locationData.title);
+    _addressController = TextEditingController(text: widget.locationData.subtitle);
+    _notesController = TextEditingController(text: widget.locationData.notes);
+    _imageUrl = widget.locationData.imageUrl.isNotEmpty 
+      ? widget.locationData.imageUrl 
+      : null; 
   }
 
   @override
-  void dispose() {
+  void dispose() 
+  {
     _nameController.dispose();
     _addressController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
-  void _saveChanges() {
-    // TODO: Логіка збереження
+  void _saveChanges() 
+  {
+    final updatedLocation = LocationModel(
+      title: _nameController.text,
+      subtitle: _addressController.text,
+      notes: _notesController.text,
+      imageUrl: _imageUrl ?? widget.locationData.imageUrl,
+    );
+
+    context.read<LocationProvider>().updateLocation(
+      widget.locationIndex, 
+      updatedLocation,
+    );
+    
+    Navigator.pop(context);
+  }
+
+  void _deleteLocation() 
+  {
+    context.read<LocationProvider>().deleteLocation(widget.locationIndex);
     Navigator.pop(context);
   }
 
@@ -53,8 +85,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           description: 'This action cannot be undone. The location will be permanently removed from your list.',
           itemName: _nameController.text.isEmpty ? 'Unnamed location' : _nameController.text,
           onConfirm: () {
-            // TODO: Логіка видалення 
-            Navigator.pop(context);
+            _deleteLocation();
           },
         );
       },

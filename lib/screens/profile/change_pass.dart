@@ -67,7 +67,7 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final _isLoading = context.watch<AppAuthProvider>().isLoading;
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
     return AuthForm(
       title: 'Reset Password',
       subtitle: 'Enter your old and new passwords.',
@@ -111,7 +111,7 @@ class _ChangePassScreenState extends State<ChangePassScreen> {
             const SizedBox(height: 24),
 
             // Кнопка зміни або спінер
-            _isLoading 
+            isLoading 
                 ? const Center(child: CircularProgressIndicator())
                 : DefPrimaryButton(
                     text: 'Change password',
