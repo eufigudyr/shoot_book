@@ -1,25 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/widgets/buttons/cancel_button.dart';
 import '../../core/widgets/buttons/delete_button.dart';
 import '../../core/widgets/buttons/save_changes_button.dart';
 import '../../core/widgets/forms/forms_screen_layout.dart';
+import '../../core/widgets/forms/delete_confirm_form.dart';
 import '../../core/widgets/inputs/photo_input.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
-import '../../core/widgets/forms/delete_confirm_form.dart';
 import '../../core/widgets/inputs/role_dropdown.dart';
 
+import '../../core/models/participant_model.dart';
+import '../../core/providers/participant_provider.dart';
+
 class EditParticipantScreen extends StatefulWidget {
-  final Map<String, dynamic> participantData;
-  const EditParticipantScreen({super.key, required this.participantData});
+  final int participantIndex;
+  final ParticipantModel participantData;
+
+  const EditParticipantScreen({
+    super.key,
+    required this.participantData,
+    required this.participantIndex,
+  });
 
   @override
-  State<EditParticipantScreen> createState() => _EditParticipantScreenState();
+  State<EditParticipantScreen> createState() =>
+      _EditParticipantScreenState();
 }
 
-class _EditParticipantScreenState extends State<EditParticipantScreen> {
+class _EditParticipantScreenState
+    extends State<EditParticipantScreen> {
   late TextEditingController _nameController;
   late TextEditingController _contactController;
   late TextEditingController _notesController;
+
   late String? _selectedRole;
   late String? _imageUrl;
 
@@ -34,11 +48,24 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.participantData['name']);
-    _contactController = TextEditingController(text: widget.participantData['contact']);
-    _notesController = TextEditingController(text: widget.participantData['description']);
-    _selectedRole = widget.participantData['role'];
-    _imageUrl = widget.participantData['imageUrl'];
+
+    _nameController = TextEditingController(
+      text: widget.participantData.name,
+    );
+
+    _contactController = TextEditingController(
+      text: widget.participantData.contactInfo,
+    );
+
+    _notesController = TextEditingController(
+      text: widget.participantData.notes,
+    );
+
+    _selectedRole = widget.participantData.role;
+
+    _imageUrl = widget.participantData.imageUrl.isNotEmpty
+        ? widget.participantData.imageUrl
+        : null;
   }
 
   @override
@@ -49,18 +76,43 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
     super.dispose();
   }
 
-   void _showDeleteDialog() {
+  void _saveChanges() {
+    final updatedParticipant = ParticipantModel(
+      name: _nameController.text,
+      role: _selectedRole ?? '',
+      contactInfo: _contactController.text,
+      notes: _notesController.text,
+      imageUrl: _imageUrl ?? widget.participantData.imageUrl,
+    );
+
+    context.read<ParticipantProvider>().updateParticipant(
+          widget.participantIndex,
+          updatedParticipant,
+        );
+
+    Navigator.pop(context);
+  }
+
+  void _deleteParticipant() {
+    context
+        .read<ParticipantProvider>()
+        .deleteParticipant(widget.participantIndex);
+
+    Navigator.pop(context);
+  }
+
+  void _showDeleteDialog() {
     showDialog(
       context: context,
       builder: (context) {
         return DeleteConfirmationDialog(
           title: 'Delete this participant?',
-          description: 'This action cannot be undone. The participant will be permanently removed from your list.',
-          itemName: _nameController.text.isEmpty ? 'Unnamed Participant' : _nameController.text,
-          onConfirm: () {
-            // TODO: Логіка видалення
-            Navigator.pop(context);
-          },
+          description:
+              'This action cannot be undone. The participant will be permanently removed from your list.',
+          itemName: _nameController.text.isEmpty
+              ? 'Unnamed Participant'
+              : _nameController.text,
+          onConfirm: _deleteParticipant,
         );
       },
     );
@@ -82,10 +134,7 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
           ),
           const SizedBox(width: 16),
           AppSaveChangesButton(
-            onPressed: () {
-              // TODO: Логіка збереження
-              Navigator.pop(context);
-            },
+            onPressed: _saveChanges,
           ),
         ],
       ),
@@ -98,27 +147,27 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
             hintText: 'Enter participant name',
             controller: _nameController,
           ),
-          
+
           RoleDropdownField(
             value: _selectedRole,
             items: _roles,
-            onChanged: (newValue) {
+            onChanged: (value) {
               setState(() {
-                _selectedRole = newValue;
+                _selectedRole = value;
               });
             },
           ),
-          
+
           DefLabeledField(
             label: 'Contact Information',
             hintText: 'Phone number or email',
             controller: _contactController,
           ),
-          
+
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: Логіка вибору нового фото
+              // TODO: Image picker
             },
             onRemove: () {
               setState(() {
@@ -126,7 +175,7 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
               });
             },
           ),
-          
+
           DefLabeledField(
             label: 'Notes',
             hintText: 'Add any notes...',
@@ -137,5 +186,4 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
       ),
     );
   }
-
 }

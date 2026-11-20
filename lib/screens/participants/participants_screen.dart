@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/theme/colors.dart';
 import '../../core/widgets/cards/sidebar.dart';
 import '../../core/widgets/cards/participant_card.dart';
 import '../../core/widgets/buttons/add_button.dart';
+import '../../core/providers/participant_provider.dart';
 import 'add_participants_screen.dart';
 import 'edit_participants_screen.dart';
 
@@ -41,31 +44,49 @@ class ParticipantsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: _mockParticipants.length,
-                      itemBuilder: (context, index) {
-                        final p = _mockParticipants[index];
-                        
-                        // Обгортаємо картку для редагування
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => EditParticipantScreen(participantData: p),
+
+                    child: Consumer<ParticipantProvider>(
+                      builder: (context, participantProvider, child) {
+                        // лоадер, поки дані вантажаться
+                        if (participantProvider.isLoading) 
+                        {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+
+                        // список порожній
+                        if (participantProvider.participants.isEmpty) {
+                          return const Center(child: Text('Nothins`s here now'));
+                        }
+                    
+                        return ListView.builder(
+                          itemCount: participantProvider.participants.length,
+                          itemBuilder: (context, index) {
+                            final participant = participantProvider.participants[index];
+                            
+                            return GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => EditParticipantScreen(
+                                      participantIndex: index,
+                                      participantData: participant,
+                                    ),
+                                  )
+                                );
+                              },
+                              child: ParticipantCard(
+                                name: participant.name,
+                                role: participant.role,
+                                description: participant.notes,
+                                contact: participant.contactInfo,
+                                avatarColor: AppColors.primary,
                               ),
                             );
                           },
-                          child: ParticipantCard(
-                            name: p['name']!,
-                            role: p['role']!,
-                            description: p['description']!,
-                            contact: p['contact']!,
-                            avatarColor: p['color']!,
-                          ),
                         );
                       },
-                    ),
+                  ),
                   ),
                 ],
               ),
@@ -75,39 +96,4 @@ class ParticipantsScreen extends StatelessWidget {
       ),
     );
   }
-
-  List<Map<String, dynamic>> get _mockParticipants => [
-    {
-      'name': 'Alisha Miller',
-      'role': 'Model',
-      'description': 'Vanguard Models Management • Seattle Agency',
-      'contact': 'alisha@vanguard.com',
-      'color': const Color(0xFFB39DDB),
-      'imageUrl': null,
-    },
-    {
-      'name': 'Kevin Porter',
-      'role': 'Stylist',
-      'description': 'Freelance wardrobe curator • Rustic and vintage specialist',
-      'contact': '(555) 293-1104',
-      'color': const Color(0xFF9575CD),
-      'imageUrl': null,
-    },
-    {
-      'name': 'David Ling',
-      'role': 'Photographer',
-      'description': 'Lead Outdoor & Editorial photographer at Julia Studio',
-      'contact': 'david.ling@juliastudio.com',
-      'color': const Color(0xFF7E57C2),
-      'imageUrl': null,
-    },
-    {
-      'name': 'Sarah Connor',
-      'role': 'Assistant',
-      'description': 'Production management apprentice • Schedule controller',
-      'contact': 'sarah@studio.com',
-      'color': const Color.fromARGB(255, 83, 42, 153),
-      'imageUrl': 'https://i.pravatar.cc/150?img=10',
-    },
-  ];
 }
