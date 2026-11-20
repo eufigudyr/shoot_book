@@ -9,6 +9,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/location_provider.dart';
+import '../../core/providers/prop_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +26,7 @@ Future<void> main() async {
     providers: [
       ChangeNotifierProvider(create: (_) => AppAuthProvider()),
       ChangeNotifierProvider(create: (_) => LocationProvider()..loadLocations()), 
+      ChangeNotifierProvider(create: (_) => PropProvider()..loadProps()), 
     ],
     child: const MyApp(),
   ),

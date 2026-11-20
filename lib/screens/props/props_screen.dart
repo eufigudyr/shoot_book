@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/cards/sidebar.dart';
 import '../../core/widgets/cards/prop_card.dart';
 import '../../core/widgets/buttons/add_button.dart';
 import '../../screens/props/add_prop_screen.dart';
+import '../../core/providers/prop_provider.dart';
 import '../../screens/props/edit_prop_screen.dart';
 
 class PropsScreen extends StatelessWidget {
@@ -41,32 +43,52 @@ class PropsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Expanded(
-                    child: GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 320, 
-                        mainAxisSpacing: 24,
-                        crossAxisSpacing: 24,
-                        mainAxisExtent: 290, 
-                      ),
-                      itemCount: _mockProps.length,
-                      itemBuilder: (context, index) {
-                        final prop = _mockProps[index];
-                        
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => EditPropScreen(propData: prop),
+                    child: Consumer<PropProvider>(
+                      builder: (context, propProvider, child) {
+                        // лоадер, поки дані вантажаться
+                        if (propProvider.isLoading) 
+                        {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+
+                        // список порожній
+                        if (propProvider.props.isEmpty) {
+                          return const Center(child: Text('Nothins`s here now'));
+                        }
+
+                        // список
+                        return GridView.builder(
+                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 320, 
+                            mainAxisSpacing: 24,
+                            crossAxisSpacing: 24,
+                            mainAxisExtent: 300, 
+                          ),
+                          itemCount: propProvider.props.length,
+                          itemBuilder: (context, index) {
+                            final prop = propProvider.props[index];
+                            
+                            return GestureDetector(
+                              onTap: () {
+                                // Перехід на редагування. 
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => EditPropScreen(
+                                      propIndex: index,
+                                      propData: prop,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: PropCard(
+                                title: prop.title,
+                                quantity: prop.quantity,
+                                description: prop.description,
+                                imageUrl: prop.imageUrl,
                               ),
                             );
                           },
-                          child: PropCard(
-                            title: prop['title']!,
-                            description: prop['description']!,
-                            quantity: prop['quantity']!,
-                            imageUrl: prop['imageUrl']!,
-                          ),
                         );
                       },
                     ),
@@ -79,31 +101,4 @@ class PropsScreen extends StatelessWidget {
       ),
     );
   }
-
-  List<Map<String, dynamic>> get _mockProps => [
-    {
-      'title': 'Vintage Leather Chair',
-      'description': 'Brown mahogany frame, distressed leather cushioning.',
-      'quantity': 1,
-      'imageUrl': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?q=80&w=600&auto=format&fit=crop',
-    },
-    {
-      'title': 'Brown Woolen Coat',
-      'description': 'Over-sized autumn coat suitable for highland shooting.',
-      'quantity': 1,
-      'imageUrl': 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop',
-    },
-    {
-      'title': 'Earthy Ceramic Mug',
-      'description': 'Hand-thrown local clay mugs for outdoor warm aesthetic.',
-      'quantity': 4,
-      'imageUrl': 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=600&auto=format&fit=crop',
-    },
-        {
-      'title': 'Earthy Ceramic Mug',
-      'description': 'Hand-thrown local clay mugs for outdoor warm aesthetic.',
-      'quantity': 4,
-      'imageUrl': 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=600&auto=format&fit=crop',
-    },
-  ];
 }

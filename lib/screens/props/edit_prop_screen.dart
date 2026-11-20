@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/widgets/forms/forms_screen_layout.dart';
 import '../../core/widgets/forms/delete_confirm_form.dart';
 import '../../core/widgets/inputs/photo_input.dart';
@@ -7,10 +9,18 @@ import '../../core/widgets/inputs/def_text_field.dart';
 import '../../core/widgets/buttons/cancel_button.dart';
 import '../../core/widgets/buttons/save_changes_button.dart';
 import '../../core/widgets/buttons/delete_button.dart';
+import '../../core/providers/prop_provider.dart';
+import '../../core/models/prop_model.dart';
+
 
 class EditPropScreen extends StatefulWidget {
-  final Map<String, dynamic> propData;
-  const EditPropScreen({super.key, required this.propData});
+  final int propIndex;
+  final PropModel propData;
+  const EditPropScreen({
+    super.key, 
+    required this.propData,
+    required this.propIndex,
+  });
 
   @override
   State<EditPropScreen> createState() => _EditPropScreenState();
@@ -25,10 +35,13 @@ class _EditPropScreenState extends State<EditPropScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.propData['title']);
-    _notesController = TextEditingController(text: widget.propData['description']);
-    _quantity = widget.propData['quantity'];
-    _imageUrl = widget.propData['imageUrl'];
+    _nameController = TextEditingController(text: widget.propData.title);
+    _notesController = TextEditingController(text: widget.propData.description);
+    final quantity = widget.propData.quantity;
+    _quantity = quantity.clamp(1, 999).toInt();
+    _imageUrl = widget.propData.imageUrl.isNotEmpty 
+      ? widget.propData.imageUrl 
+      : null; 
   }
 
   @override
@@ -37,6 +50,30 @@ class _EditPropScreenState extends State<EditPropScreen> {
     _notesController.dispose();
     super.dispose();
   }
+
+  void _saveChanges() 
+  {
+    final updatedProp = PropModel(
+      title: _nameController.text,
+      description: _notesController.text,
+      quantity: _quantity,
+      imageUrl: _imageUrl ?? widget.propData.imageUrl,
+    );
+
+    context.read<PropProvider>().updateProp(
+      widget.propIndex, 
+      updatedProp,
+    );
+    
+    Navigator.pop(context);
+  }
+
+    void _deleteLocation() 
+  {
+    context.read<PropProvider>().deleteProp(widget.propIndex);
+    Navigator.pop(context);
+  }
+
 
   void _showDeleteDialog() {
     showDialog(
@@ -47,23 +84,11 @@ class _EditPropScreenState extends State<EditPropScreen> {
           description: 'This action cannot be undone. The prop will be permanently removed from your list.',
           itemName: _nameController.text.isEmpty ? 'Unnamed Prop' : _nameController.text,
           onConfirm: () {
-            // TODO: Логіка видалення
-            Navigator.pop(context);
+            _deleteLocation();
           },
         );
       },
     );
-  }
-
-  void _saveChanges() {
-    final updatedData = {
-      'title': _nameController.text,
-      'description': _notesController.text,
-      'quantity': _quantity,
-      'imageUrl': _imageUrl,
-    };
-
-    Navigator.pop(context, updatedData);
   }
 
   @override
@@ -83,7 +108,7 @@ class _EditPropScreenState extends State<EditPropScreen> {
           ),
           const SizedBox(width: 16),
           AppSaveChangesButton(
-            onPressed: _saveChanges, // Збереження
+            onPressed: _saveChanges,
           ),
         ],
       ),

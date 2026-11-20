@@ -18,12 +18,12 @@ class LocationProvider extends ChangeNotifier {
   // Завантаження даних при старті
   Future<void> loadLocations() async {
     _isLoading = true;
-    notifyListeners(); // Показуємо лоадер
+    notifyListeners();
 
     try {
       final List<Map<String, dynamic>> rawData = await _storage.loadList(_storageKey);
       
-      // Якщо на диску нічого немає, беремо ваші стартові дані
+      // Якщо на диску нічого немає, беремо моки
       if (rawData.isEmpty) {
         _locations = _getInitialMockLocations();
         await _saveToDisk();

@@ -31,17 +31,17 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
   }
 
   void _saveLocation() {
-  final newLocation = LocationModel(
-    title: _nameController.text,
-    subtitle: _addressController.text,
-    notes: _notesController.text,
-    imageUrl: _imageUrl ?? '',
-  );
+    final newLocation = LocationModel(
+      title: _nameController.text,
+      subtitle: _addressController.text,
+      notes: _notesController.text,
+      imageUrl: _imageUrl ?? '',
+    );
 
-  // Зберігаємо через провайдер
-  context.read<LocationProvider>().addLocation(newLocation);
-  
-  Navigator.pop(context);
+    // Зберігаємо через провайдер
+    context.read<LocationProvider>().addLocation(newLocation);
+    
+    Navigator.pop(context);
   }
 
   @override

@@ -54,7 +54,7 @@ class LocationsScreen extends StatelessWidget {
 
                         // список порожній
                         if (locationProvider.locations.isEmpty) {
-                          return const Center(child: Text('Немає жодної локації'));
+                          return const Center(child: Text('Nothins`s here now'));
                         }
 
                         // список
