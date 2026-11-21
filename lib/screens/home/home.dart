@@ -1,4 +1,7 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/enums/calendar_view_mode.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/cards/sidebar.dart';
@@ -7,7 +10,12 @@ import '../../core/widgets/cards/day_calendar_grid.dart';
 import '../../core/widgets/cards/month_calendar_grid.dart';
 import '../../core/widgets/cards/year_calendar_grid.dart';
 import '../../core/widgets/buttons/add_shoot_button.dart';
+
+import '../../core/models/shoot_model.dart';
+import '../../core/providers/shoot_provider.dart';
+
 import 'add_shoot_screen.dart';
+import 'edit_shoot_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,34 +28,51 @@ class _HomeScreenState extends State<HomeScreen> {
   CalendarViewMode _viewMode = CalendarViewMode.month;
   DateTime _selectedDate = DateTime.now();
 
-  // Навігація стрілками
+  // Навігація назад
   void _onPrevious() {
     setState(() {
       switch (_viewMode) {
         case CalendarViewMode.day:
-          _selectedDate = _selectedDate.subtract(const Duration(days: 1));
+          _selectedDate =
+              _selectedDate.subtract(const Duration(days: 1));
           break;
+
         case CalendarViewMode.month:
-          _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1, 1);
+          _selectedDate = DateTime(
+            _selectedDate.year,
+            _selectedDate.month - 1,
+            1,
+          );
           break;
+
         case CalendarViewMode.year:
-          _selectedDate = DateTime(_selectedDate.year - 1, 1, 1);
+          _selectedDate =
+              DateTime(_selectedDate.year - 1, 1, 1);
           break;
       }
     });
   }
 
+  // Навігація вперед
   void _onNext() {
     setState(() {
       switch (_viewMode) {
         case CalendarViewMode.day:
-          _selectedDate = _selectedDate.add(const Duration(days: 1));
+          _selectedDate =
+              _selectedDate.add(const Duration(days: 1));
           break;
+
         case CalendarViewMode.month:
-          _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1, 1);
+          _selectedDate = DateTime(
+            _selectedDate.year,
+            _selectedDate.month + 1,
+            1,
+          );
           break;
+
         case CalendarViewMode.year:
-          _selectedDate = DateTime(_selectedDate.year + 1, 1, 1);
+          _selectedDate =
+              DateTime(_selectedDate.year + 1, 1, 1);
           break;
       }
     });
@@ -55,10 +80,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Перемикання режиму
   void _onModeChanged(CalendarViewMode mode) {
-    setState(() => _viewMode = mode);
+    setState(() {
+      _viewMode = mode;
+    });
   }
 
-  // Вибір дня в місячному вигляді
+  // Вибір дня
   void _onDaySelected(DateTime date) {
     setState(() {
       _selectedDate = date;
@@ -66,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // Вибір місяця в річному вигляді
+  // Вибір місяця
   void _onMonthSelected(DateTime date) {
     setState(() {
       _selectedDate = date;
@@ -74,19 +101,38 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // Відкриття редагування фотосесії
+  void _onShootTap(ShootModel shoot) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditShootScreen(
+          shoot: shoot,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: AddShootButton(onPressed: () {
-        Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const AddShootScreen()),
-      );
-      }),
+
+      floatingActionButton: AddShootButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddShootScreen(),
+            ),
+          );
+        },
+      ),
+
       body: Row(
         children: [
           const AppSidebar(currentIndex: 0),
+
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(32.0),
@@ -100,8 +146,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPrevious: _onPrevious,
                     onNext: _onNext,
                   ),
+
                   const SizedBox(height: 32),
-                  Expanded(child: _buildCalendarBody()),
+
+
+                  Expanded(
+                    child: Consumer<ShootProvider>(
+                      builder: (context, shootProvider, child) {
+                        if (shootProvider.isLoading) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+
+                        return _buildCalendarBody(shootProvider.shoots);
+                      },
+                    ),
+                  ),
+
                 ],
               ),
             ),
@@ -111,20 +173,32 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCalendarBody() {
-    switch (_viewMode) {
-      case CalendarViewMode.day:
-        return const DayCalendarGrid();
-      case CalendarViewMode.month:
-        return MonthCalendarGrid(
-          selectedDate: _selectedDate,
-          onDaySelected: _onDaySelected,
-        );
-      case CalendarViewMode.year:
-        return YearCalendarGrid(
-          selectedDate: _selectedDate,
-          onMonthSelected: _onMonthSelected,
-        );
-    }
+  // Вибір одного з трьох календарів
+  
+Widget _buildCalendarBody(List<ShootModel> shoots) {
+  switch (_viewMode) {
+    case CalendarViewMode.day:
+      return DayCalendarGrid(
+        selectedDate: _selectedDate,
+        shoots: shoots,
+        onShootTap: _onShootTap,
+      );
+
+    case CalendarViewMode.month:
+      return MonthCalendarGrid(
+        selectedDate: _selectedDate,
+        onDaySelected: _onDaySelected,
+        shoots: shoots,
+        onShootTap: _onShootTap,
+      );
+
+    case CalendarViewMode.year:
+      return YearCalendarGrid(
+        selectedDate: _selectedDate,
+        onMonthSelected: _onMonthSelected,
+        shoots: shoots,
+      );
   }
+}
+
 }

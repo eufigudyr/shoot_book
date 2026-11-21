@@ -1,0 +1,63 @@
+
+class ShootModel {
+  final String id;
+
+  final String title;
+  final String type;
+
+  final DateTime date;
+  final String timeFrame;
+
+  final List<String> locations;
+  final List<String> participants;
+  final List<String> props;
+
+  final String notes;
+  final List<String> moodboardImages;
+
+  ShootModel({
+    String? id,
+    required this.title,
+    required this.type,
+    required this.date,
+    required this.timeFrame,
+    this.locations = const [],
+    this.participants = const [],
+    this.props = const [],
+    required this.notes,
+    this.moodboardImages = const [],
+  }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString();
+
+  // Перетворення моделі в Map
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'type': type,
+      'date': date.toIso8601String(),
+      'timeFrame': timeFrame,
+      'locations': locations,
+      'participants': participants,
+      'props': props,
+      'notes': notes,
+      'moodboardImages': moodboardImages,
+    };
+  }
+
+  // Створення моделі з Map
+  factory ShootModel.fromJson(Map<String, dynamic> json) {
+    return ShootModel(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      type: json['type'] ?? '',
+      date: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),
+      timeFrame: json['timeFrame'] ?? '',
+      locations: List<String>.from(json['locations'] ?? []),
+      participants: List<String>.from(json['participants'] ?? []),
+      props: List<String>.from(json['props'] ?? []),
+      notes: json['notes'] ?? '',
+      moodboardImages:
+          List<String>.from(json['moodboardImages'] ?? []),
+    );
+  }
+}

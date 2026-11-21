@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../models/participant_model.dart';
+import 'package:shoot_book/core/models/participant_model.dart';
 import '../services/local_storage_service.dart';
 
 class ParticipantProvider extends ChangeNotifier {

@@ -1,14 +1,17 @@
+
 import 'package:flutter/material.dart';
 import '../../../core/theme/colors.dart';
 
 class AddEntityButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
+  final List<String> selectedItems;
 
   const AddEntityButton({
     super.key,
     required this.label,
     required this.onTap,
+    this.selectedItems = const [],
   });
 
   @override
@@ -24,13 +27,17 @@ class AddEntityButton extends StatelessWidget {
             fontSize: 14,
           ),
         ),
+
         const SizedBox(height: 8),
-        
+
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             decoration: BoxDecoration(
               color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
@@ -41,11 +48,17 @@ class AddEntityButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add, color: AppColors.primary, size: 18),
+                const Icon(
+                  Icons.add,
+                  color: AppColors.primary,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  'Add',
-                  style: TextStyle(
+                  selectedItems.isEmpty
+                      ? 'Add'
+                      : '${selectedItems.length} selected',
+                  style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -55,6 +68,28 @@ class AddEntityButton extends StatelessWidget {
             ),
           ),
         ),
+
+        if (selectedItems.isNotEmpty) ...[
+          const SizedBox(height: 8),
+
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: selectedItems.map((item) {
+              return Chip(
+                label: Text(
+                  item,
+                  style: const TextStyle(fontSize: 11),
+                ),
+                backgroundColor: AppColors.primary.withValues(
+                  alpha: 0.1,
+                ),
+                side: BorderSide.none,
+                visualDensity: VisualDensity.compact,
+              );
+            }).toList(),
+          ),
+        ],
       ],
     );
   }
