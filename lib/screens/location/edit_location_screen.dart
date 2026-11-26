@@ -58,7 +58,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
       title: _nameController.text,
       subtitle: _addressController.text,
       notes: _notesController.text,
-      imageUrl: _imageUrl ?? widget.locationData.imageUrl,
+      imageUrl: _imageUrl ?? '',
     );
 
     context.read<LocationProvider>().updateLocation(
@@ -75,7 +75,6 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
     Navigator.pop(context);
   }
 
-  
   void _showDeleteDialog() {
     showDialog(
       context: context,
@@ -91,7 +90,6 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
       },
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +108,7 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           const SizedBox(width: 16),
+
           
           AppSaveChangesButton(
             onPressed: _saveChanges,
@@ -133,7 +132,9 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: Логіка вибору нового фото
+              setState(() {
+                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
+              });
             },
             onRemove: () {
               setState(() {

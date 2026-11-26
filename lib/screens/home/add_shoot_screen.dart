@@ -322,7 +322,6 @@ class _AddShootScreenState extends State<AddShootScreen> {
           MoodboardUploader(
             imageUrls: _moodboardImages,
             onAddTap: () {
-              // TODO: Логіка вибору фото
               setState(() {
                 _moodboardImages.add('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=200&auto=format&fit=crop');
               });

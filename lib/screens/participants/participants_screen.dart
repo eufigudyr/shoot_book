@@ -81,6 +81,7 @@ class ParticipantsScreen extends StatelessWidget {
                                 description: participant.notes,
                                 contact: participant.contactInfo,
                                 avatarColor: AppColors.primary,
+                                imageUrl: participant.imageUrl,
                               ),
                             );
                           },

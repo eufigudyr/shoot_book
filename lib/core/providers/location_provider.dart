@@ -15,15 +15,14 @@ class LocationProvider extends ChangeNotifier {
   List<LocationModel> get locations => _locations;
   bool get isLoading => _isLoading;
 
-  // Завантаження даних при старті
+  // Завантаження даних
   Future<void> loadLocations() async {
     _isLoading = true;
     notifyListeners();
 
     try {
       final List<Map<String, dynamic>> rawData = await _storage.loadList(_storageKey);
-      
-      // Якщо на диску нічого немає, беремо моки
+
       if (rawData.isEmpty) {
         _locations = _getInitialMockLocations();
         await _saveToDisk();

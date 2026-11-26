@@ -105,7 +105,14 @@ class _AddParticipantScreenState extends State<AddParticipantScreen> {
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: image picker
+              setState(() {
+                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
+              });
+            },
+            onRemove: () {
+              setState(() {
+                _imageUrl = null;
+              });
             },
           ),
 

@@ -82,7 +82,7 @@ class _EditParticipantScreenState
       role: _selectedRole ?? '',
       contactInfo: _contactController.text,
       notes: _notesController.text,
-      imageUrl: _imageUrl ?? widget.participantData.imageUrl,
+      imageUrl: _imageUrl ?? '',
     );
 
     context.read<ParticipantProvider>().updateParticipant(
@@ -167,7 +167,9 @@ class _EditParticipantScreenState
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: Image picker
+              setState(() {
+                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
+              });
             },
             onRemove: () {
               setState(() {

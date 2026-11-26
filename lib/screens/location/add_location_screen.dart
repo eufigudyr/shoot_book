@@ -86,7 +86,14 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: Логіка вибору фото
+              setState(() {
+                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
+              });
+            },
+            onRemove: () {
+              setState(() {
+                _imageUrl = null;
+              });
             },
           ),
           

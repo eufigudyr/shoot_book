@@ -12,7 +12,6 @@ import '../../core/widgets/buttons/delete_button.dart';
 import '../../core/providers/prop_provider.dart';
 import '../../core/models/prop_model.dart';
 
-
 class EditPropScreen extends StatefulWidget {
   final int propIndex;
   final PropModel propData;
@@ -57,7 +56,7 @@ class _EditPropScreenState extends State<EditPropScreen> {
       title: _nameController.text,
       description: _notesController.text,
       quantity: _quantity,
-      imageUrl: _imageUrl ?? widget.propData.imageUrl,
+      imageUrl: _imageUrl ?? '',
     );
 
     context.read<PropProvider>().updateProp(
@@ -73,7 +72,6 @@ class _EditPropScreenState extends State<EditPropScreen> {
     context.read<PropProvider>().deleteProp(widget.propIndex);
     Navigator.pop(context);
   }
-
 
   void _showDeleteDialog() {
     showDialog(
@@ -128,7 +126,9 @@ class _EditPropScreenState extends State<EditPropScreen> {
           PhotoUploadField(
             imageUrl: _imageUrl,
             onTap: () {
-              // TODO: Логіка вибору нового фото
+              setState(() {
+                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
+              });
             },
             onRemove: () {
               setState(() {

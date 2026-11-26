@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/colors.dart';
 
 class PhotoUploadField extends StatelessWidget {
@@ -15,6 +16,10 @@ class PhotoUploadField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final normalizedImageUrl = imageUrl?.trim();
+    final hasImage =
+        normalizedImageUrl != null && normalizedImageUrl.isNotEmpty;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
@@ -29,12 +34,10 @@ class PhotoUploadField extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-
           GestureDetector(
             onTap: onTap,
             child: Stack(
               children: [
-                // фото або заглушка
                 Container(
                   height: 160,
                   width: double.infinity,
@@ -43,36 +46,22 @@ class PhotoUploadField extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: AppColors.primary.withValues(alpha: 0.3),
-                      style: imageUrl == null ? BorderStyle.solid : BorderStyle.none,
+                      style: hasImage ? BorderStyle.none : BorderStyle.solid,
                     ),
-                    image: imageUrl != null
-                        ? DecorationImage(
-                            image: NetworkImage(imageUrl!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
                   ),
-                  
-                  child: imageUrl == null
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.camera_alt_outlined, color: AppColors.primary, size: 32),
-                            SizedBox(height: 8),
-                            Text(
-                              '+ Add Photo',
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        )
-                      : null,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: hasImage
+                        ? Image.network(
+                            normalizedImageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                _buildPlaceholder(),
+                          )
+                        : _buildPlaceholder(),
+                  ),
                 ),
-
-                //  Хрестик
-                if (imageUrl != null && imageUrl!.isNotEmpty && onRemove != null)
+                if (hasImage && onRemove != null)
                   Positioned(
                     top: 0,
                     right: 0,
@@ -94,12 +83,32 @@ class PhotoUploadField extends StatelessWidget {
                         child: const Icon(
                           Icons.close,
                           size: 16,
-                          color: AppColors.primary, 
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      color: AppColors.background,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.camera_alt_outlined, color: AppColors.primary, size: 32),
+          SizedBox(height: 8),
+          Text(
+            '+ Add Photo',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

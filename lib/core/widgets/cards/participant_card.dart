@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/colors.dart';
 
 class ParticipantCard extends StatelessWidget {
@@ -7,6 +8,7 @@ class ParticipantCard extends StatelessWidget {
   final String description;
   final String contact;
   final Color avatarColor;
+  final String? imageUrl;
 
   const ParticipantCard({
     super.key,
@@ -15,6 +17,7 @@ class ParticipantCard extends StatelessWidget {
     required this.description,
     required this.contact,
     required this.avatarColor,
+    this.imageUrl,
   });
 
   @override
@@ -26,6 +29,9 @@ class ParticipantCard extends StatelessWidget {
         .map((word) => word[0].toUpperCase())
         .take(2)
         .join();
+    final normalizedImageUrl = imageUrl?.trim();
+    final hasImage =
+        normalizedImageUrl != null && normalizedImageUrl.isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -43,27 +49,23 @@ class ParticipantCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Аватар з ініціалами
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: avatarColor,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+          ClipOval(
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: hasImage
+                  ? Image.network(
+                      normalizedImageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildInitials(initials),
+                    )
+                  : _buildInitials(initials),
             ),
           ),
-          
+
           const SizedBox(width: 20),
-          
+
           // Інформація (Ім'я, роль, опис)
           Expanded(
             child: Column(
@@ -80,10 +82,13 @@ class ParticipantCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    
+
                     // Бейдж ролі
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: avatarColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
@@ -111,7 +116,7 @@ class ParticipantCard extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // Контактна інформація
           Text(
             contact,
@@ -122,6 +127,21 @@ class ParticipantCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInitials(String initials) {
+    return Container(
+      color: avatarColor,
+      alignment: Alignment.center,
+      child: Text(
+        initials,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
