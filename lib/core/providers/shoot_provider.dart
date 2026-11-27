@@ -1,12 +1,10 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/shoot_model.dart';
 import '../services/local_storage_service.dart';
+import 'user_scoped_provider.dart';
 
-class ShootProvider extends ChangeNotifier {
-  final LocalStorageService _storage = LocalStorageService();
-
+class ShootProvider extends UserScopedProvider {
   // Ключ для збереження даних
   static const String _storageKey = 'shoots_data';
 
@@ -17,29 +15,50 @@ class ShootProvider extends ChangeNotifier {
   List<ShootModel> get shoots => _shoots;
   bool get isLoading => _isLoading;
 
+  @override
+  Future<void> onUserChanged() async {
+    _shoots = [];
+    _isLoading = false;
+    notifyListeners();
+    await loadShoots();
+  }
+
   // Завантаження зйомок
   Future<void> loadShoots() async {
+    final loadUserId = userId;
+    final loadVersion = beginLoad();
+    final storage = LocalStorageService(userId: loadUserId);
     _isLoading = true;
     notifyListeners();
 
     try {
-      final List<Map<String, dynamic>> rawData =
-          await _storage.loadList(_storageKey);
+      final List<Map<String, dynamic>> rawData = await storage.loadList(
+        _storageKey,
+      );
+      if (!isCurrentLoad(loadVersion, loadUserId)) return;
 
-      // Якщо даних немає, використовуємо початкові моки
       if (rawData.isEmpty) {
-        _shoots = _getInitialMockShoots();
-        await _saveToDisk();
+        final initialized = await storage.isInitialized(_storageKey);
+        if (!isCurrentLoad(loadVersion, loadUserId)) return;
+
+        if (initialized) {
+          _shoots = [];
+        } else {
+          _shoots = _getInitialMockShoots();
+          await _saveToDisk(storage: storage);
+        }
       } else {
-        _shoots = rawData
-            .map((json) => ShootModel.fromJson(json))
-            .toList();
+        _shoots = rawData.map((json) => ShootModel.fromJson(json)).toList();
       }
     } catch (e) {
-      debugPrint('Помилка завантаження зйомок: $e');
+      if (isCurrentLoad(loadVersion, loadUserId)) {
+        debugPrint('Помилка завантаження зйомок: $e');
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (isCurrentLoad(loadVersion, loadUserId)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -62,10 +81,7 @@ class ShootProvider extends ChangeNotifier {
   }
 
   // Редагування за індексом
-  Future<void> updateShoot(
-    int index,
-    ShootModel updatedShoot,
-  ) async {
+  Future<void> updateShoot(int index, ShootModel updatedShoot) async {
     if (index < 0 || index >= _shoots.length) return;
 
     _shoots[index] = updatedShoot;
@@ -84,30 +100,20 @@ class ShootProvider extends ChangeNotifier {
   }
 
   // Збереження на диск
-  Future<void> _saveToDisk() async {
-    final List<Map<String, dynamic>> dataToSave =
-        _shoots.map((shoot) => shoot.toJson()).toList();
+  Future<void> _saveToDisk({LocalStorageService? storage}) async {
+    final List<Map<String, dynamic>> dataToSave = _shoots
+        .map((shoot) => shoot.toJson())
+        .toList();
 
-    await _storage.saveList(_storageKey, dataToSave);
+    await (storage ?? LocalStorageService(userId: userId)).saveList(
+      _storageKey,
+      dataToSave,
+    );
   }
 
   // Початкові тестові зйомки
   List<ShootModel> _getInitialMockShoots() {
     return [
-      ShootModel(
-        title: 'Vintage Streetwear Session',
-        type: 'Fashion',
-        date: DateTime(2026, 11, 22),
-        timeFrame: '10:00 AM - 02:00 PM',
-        locations: ['Studio 11'],
-        participants: ['Alex Morgan'],
-        props: ['Vintage Camera'],
-        notes: 'Focus on vintage streetwear aesthetics.',
-        moodboardImages: [
-          'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=600&auto=format&fit=crop',
-        ],
-      ),
-
       ShootModel(
         title: 'Autumn Portrait',
         type: 'Portrait',

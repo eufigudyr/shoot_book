@@ -16,10 +16,10 @@ class EditLocationScreen extends StatefulWidget {
   final LocationModel locationData;
 
   const EditLocationScreen({
-    super.key, 
+    super.key,
     required this.locationData,
     required this.locationIndex,
-    });
+  });
 
   @override
   State<EditLocationScreen> createState() => _EditLocationScreenState();
@@ -32,29 +32,29 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
   late String? _imageUrl;
 
   @override
-  void initState() 
-  {
+  void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.locationData.title);
-    _addressController = TextEditingController(text: widget.locationData.subtitle);
+    _addressController = TextEditingController(
+      text: widget.locationData.subtitle,
+    );
     _notesController = TextEditingController(text: widget.locationData.notes);
-    _imageUrl = widget.locationData.imageUrl.isNotEmpty 
-      ? widget.locationData.imageUrl 
-      : null; 
+    _imageUrl = widget.locationData.imageUrl.isNotEmpty
+        ? widget.locationData.imageUrl
+        : null;
   }
 
   @override
-  void dispose() 
-  {
+  void dispose() {
     _nameController.dispose();
     _addressController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
-  void _saveChanges() 
-  {
+  void _saveChanges() {
     final updatedLocation = LocationModel(
+      id: widget.locationData.id,
       title: _nameController.text,
       subtitle: _addressController.text,
       notes: _notesController.text,
@@ -62,15 +62,14 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
     );
 
     context.read<LocationProvider>().updateLocation(
-      widget.locationIndex, 
+      widget.locationIndex,
       updatedLocation,
     );
-    
+
     Navigator.pop(context);
   }
 
-  void _deleteLocation() 
-  {
+  void _deleteLocation() {
     context.read<LocationProvider>().deleteLocation(widget.locationIndex);
     Navigator.pop(context);
   }
@@ -82,7 +81,9 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
         return DeleteConfirmationDialog(
           title: 'Delete this location?',
           description: 'This action cannot be undone. The location will be permanently removed from your list.',
-          itemName: _nameController.text.isEmpty ? 'Unnamed location' : _nameController.text,
+          itemName: _nameController.text.isEmpty
+              ? 'Unnamed location'
+              : _nameController.text,
           onConfirm: () {
             _deleteLocation();
           },
@@ -98,21 +99,13 @@ class _EditLocationScreenState extends State<EditLocationScreen> {
       activeSidebarIndex: 2,
       footer: Row(
         children: [
-  
-          AppDeleteButton(
-            onPressed: _showDeleteDialog,
-          ),
+          AppDeleteButton(onPressed: _showDeleteDialog),
           const Spacer(),
 
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
           const SizedBox(width: 16),
 
-          
-          AppSaveChangesButton(
-            onPressed: _saveChanges,
-          ),
+          AppSaveChangesButton(onPressed: _saveChanges),
         ],
       ),
       child: Column(

@@ -16,7 +16,7 @@ class EditPropScreen extends StatefulWidget {
   final int propIndex;
   final PropModel propData;
   const EditPropScreen({
-    super.key, 
+    super.key,
     required this.propData,
     required this.propIndex,
   });
@@ -38,9 +38,9 @@ class _EditPropScreenState extends State<EditPropScreen> {
     _notesController = TextEditingController(text: widget.propData.description);
     final quantity = widget.propData.quantity;
     _quantity = quantity.clamp(1, 999).toInt();
-    _imageUrl = widget.propData.imageUrl.isNotEmpty 
-      ? widget.propData.imageUrl 
-      : null; 
+    _imageUrl = widget.propData.imageUrl.isNotEmpty
+        ? widget.propData.imageUrl
+        : null;
   }
 
   @override
@@ -50,25 +50,21 @@ class _EditPropScreenState extends State<EditPropScreen> {
     super.dispose();
   }
 
-  void _saveChanges() 
-  {
+  void _saveChanges() {
     final updatedProp = PropModel(
+      id: widget.propData.id,
       title: _nameController.text,
       description: _notesController.text,
       quantity: _quantity,
       imageUrl: _imageUrl ?? '',
     );
 
-    context.read<PropProvider>().updateProp(
-      widget.propIndex, 
-      updatedProp,
-    );
-    
+    context.read<PropProvider>().updateProp(widget.propIndex, updatedProp);
+
     Navigator.pop(context);
   }
 
-    void _deleteLocation() 
-  {
+  void _deleteLocation() {
     context.read<PropProvider>().deleteProp(widget.propIndex);
     Navigator.pop(context);
   }
@@ -80,7 +76,9 @@ class _EditPropScreenState extends State<EditPropScreen> {
         return DeleteConfirmationDialog(
           title: 'Delete this prop?',
           description: 'This action cannot be undone. The prop will be permanently removed from your list.',
-          itemName: _nameController.text.isEmpty ? 'Unnamed Prop' : _nameController.text,
+          itemName: _nameController.text.isEmpty
+              ? 'Unnamed Prop'
+              : _nameController.text,
           onConfirm: () {
             _deleteLocation();
           },
@@ -96,18 +94,11 @@ class _EditPropScreenState extends State<EditPropScreen> {
       activeSidebarIndex: 1,
       footer: Row(
         children: [
-          AppDeleteButton(
-            onPressed: _showDeleteDialog,
-          ),
+          AppDeleteButton(onPressed: _showDeleteDialog),
           const Spacer(),
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-            
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
           const SizedBox(width: 16),
-          AppSaveChangesButton(
-            onPressed: _saveChanges,
-          ),
+          AppSaveChangesButton(onPressed: _saveChanges),
         ],
       ),
       child: Column(
@@ -140,7 +131,7 @@ class _EditPropScreenState extends State<EditPropScreen> {
             label: 'Notes',
             hintText: 'Add any notes about this prop...',
             controller: _notesController,
-            maxLines: 4, 
+            maxLines: 4,
           ),
         ],
       ),

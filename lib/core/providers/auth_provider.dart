@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../repositories/auth_repository.dart';
 
 class AppAuthProvider extends ChangeNotifier {
@@ -15,8 +16,10 @@ class AppAuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
 
   AppAuthProvider() {
+    _user = FirebaseAuth.instance.currentUser;
+
     // Слухаємо зміни стану авторизації
-    FirebaseAuth.instance.authStateChanges().listen((User? user) {
+    FirebaseAuth.instance.userChanges().listen((User? user) {
       _user = user;
       notifyListeners();
     });
@@ -28,7 +31,12 @@ class AppAuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _authRepository.signUp(name: name, email: email, password: password);
+      await _authRepository.signUp(
+        name: name,
+        email: email,
+        password: password,
+      );
+      _user = FirebaseAuth.instance.currentUser;
       _isLoading = false;
       notifyListeners();
       return true;
@@ -82,8 +90,11 @@ class AppAuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _authRepository.updateProfile(newName: newName, newPhotoUrl: newPhotoUrl);
-      _user = FirebaseAuth.instance.currentUser; 
+      await _authRepository.updateProfile(
+        newName: newName,
+        newPhotoUrl: newPhotoUrl,
+      );
+      _user = FirebaseAuth.instance.currentUser;
       _isLoading = false;
       notifyListeners();
       return true;

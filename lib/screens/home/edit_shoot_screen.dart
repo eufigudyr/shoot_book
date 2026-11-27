@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +14,7 @@ import '../../core/widgets/inputs/time_frame_picker.dart';
 
 import '../../core/models/shoot_model.dart';
 import '../../core/providers/shoot_provider.dart';
+import '../../core/helpers/entity_reference_helper.dart';
 
 import '../../core/widgets/inputs/entity_picker.dart';
 
@@ -30,14 +30,10 @@ import '../../core/models/location_model.dart';
 class EditShootScreen extends StatefulWidget {
   final ShootModel shoot;
 
-  const EditShootScreen({
-    super.key,
-    required this.shoot,
-  });
+  const EditShootScreen({super.key, required this.shoot});
 
   @override
-  State<EditShootScreen> createState() =>
-      _EditShootScreenState();
+  State<EditShootScreen> createState() => _EditShootScreenState();
 }
 
 class _EditShootScreenState extends State<EditShootScreen> {
@@ -52,6 +48,9 @@ class _EditShootScreenState extends State<EditShootScreen> {
   late List<String> _locations;
   late List<String> _participants;
   late List<String> _props;
+  late List<String> _locationIds;
+  late List<String> _participantIds;
+  late List<String> _propIds;
 
   @override
   void initState() {
@@ -59,26 +58,24 @@ class _EditShootScreenState extends State<EditShootScreen> {
 
     final shoot = widget.shoot;
 
-    _titleController =
-        TextEditingController(text: shoot.title);
+    _titleController = TextEditingController(text: shoot.title);
 
-    _typeController =
-        TextEditingController(text: shoot.type);
+    _typeController = TextEditingController(text: shoot.type);
 
-    _timeController =
-        TextEditingController(text: shoot.timeFrame);
+    _timeController = TextEditingController(text: shoot.timeFrame);
 
-    _notesController =
-        TextEditingController(text: shoot.notes);
+    _notesController = TextEditingController(text: shoot.notes);
 
     _selectedDate = shoot.date;
 
-    _moodboardImages =
-        List<String>.from(shoot.moodboardImages);
+    _moodboardImages = List<String>.from(shoot.moodboardImages);
 
     _locations = List<String>.from(shoot.locations);
     _participants = List<String>.from(shoot.participants);
     _props = List<String>.from(shoot.props);
+    _locationIds = List<String>.from(shoot.locationIds);
+    _participantIds = List<String>.from(shoot.participantIds);
+    _propIds = List<String>.from(shoot.propIds);
   }
 
   @override
@@ -106,7 +103,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
     }
   }
 
-    // Вибір локацій
+  // Вибір локацій
   Future<void> _selectLocations() async {
     final provider = context.read<LocationProvider>();
 
@@ -117,7 +114,11 @@ class _EditShootScreenState extends State<EditShootScreen> {
           title: 'Select Locations',
           items: provider.locations,
           initialSelected: provider.locations
-              .where((location) => _locations.contains(location.title))
+              .where(
+                (location) => _locationIds.isNotEmpty
+                    ? _locationIds.contains(location.id)
+                    : _locations.contains(location.title),
+              )
               .toList(),
           multiSelect: false,
           titleBuilder: (location) => location.title,
@@ -128,6 +129,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
     if (selected != null && mounted) {
       setState(() {
         _locations = selected.map((e) => e.title).toList();
+        _locationIds = selected.map((e) => e.id).toList();
       });
     }
   }
@@ -143,9 +145,12 @@ class _EditShootScreenState extends State<EditShootScreen> {
           title: 'Select Participants',
           items: provider.participants,
           initialSelected: provider.participants
-          .where((participant) =>
-              _participants.contains(participant.name))
-          .toList(),
+              .where(
+                (participant) => _participantIds.isNotEmpty
+                    ? _participantIds.contains(participant.id)
+                    : _participants.contains(participant.name),
+              )
+              .toList(),
           multiSelect: true,
           titleBuilder: (participant) => participant.name,
         );
@@ -155,6 +160,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
     if (selected != null && mounted) {
       setState(() {
         _participants = selected.map((e) => e.name).toList();
+        _participantIds = selected.map((e) => e.id).toList();
       });
     }
   }
@@ -170,12 +176,15 @@ class _EditShootScreenState extends State<EditShootScreen> {
           title: 'Select Props',
           items: provider.props,
           initialSelected: provider.props
-              .where((prop) => _props.contains(prop.title))
+              .where(
+                (prop) => _propIds.isNotEmpty
+                    ? _propIds.contains(prop.id)
+                    : _props.contains(prop.title),
+              )
               .toList(),
           multiSelect: true,
           titleBuilder: (prop) => prop.title,
-          subtitleBuilder: (prop) =>
-              'Available quantity: ${prop.quantity}',
+          subtitleBuilder: (prop) => 'Available quantity: ${prop.quantity}',
         );
       },
     );
@@ -183,6 +192,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
     if (selected != null && mounted) {
       setState(() {
         _props = selected.map((e) => e.title).toList();
+        _propIds = selected.map((e) => e.id).toList();
       });
     }
   }
@@ -190,11 +200,9 @@ class _EditShootScreenState extends State<EditShootScreen> {
   // Збереження змін
   Future<void> _saveShoot() async {
     if (_titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter shoot title'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please enter shoot title')));
       return;
     }
 
@@ -205,13 +213,36 @@ class _EditShootScreenState extends State<EditShootScreen> {
     );
 
     if (index == -1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Shoot not found'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Shoot not found')));
       return;
     }
+
+    final locationProvider = context.read<LocationProvider>();
+    final participantProvider = context.read<ParticipantProvider>();
+    final propProvider = context.read<PropProvider>();
+
+    final selectedLocations = _locationIds.isNotEmpty
+        ? locationProvider.locations
+              .where((location) => _locationIds.contains(location.id))
+              .toList()
+        : locationProvider.locations
+              .where((location) => _locations.contains(location.title))
+              .toList();
+    final selectedParticipants = _participantIds.isNotEmpty
+        ? participantProvider.participants
+              .where((participant) => _participantIds.contains(participant.id))
+              .toList()
+        : participantProvider.participants
+              .where((participant) => _participants.contains(participant.name))
+              .toList();
+    final selectedProps = _propIds.isNotEmpty
+        ? propProvider.props
+              .where((prop) => _propIds.contains(prop.id))
+              .toList()
+        : propProvider.props
+              .where((prop) => _props.contains(prop.title))
+              .toList();
 
     final updatedShoot = ShootModel(
       id: widget.shoot.id,
@@ -219,9 +250,16 @@ class _EditShootScreenState extends State<EditShootScreen> {
       type: _typeController.text.trim(),
       date: _selectedDate,
       timeFrame: _timeController.text.trim(),
-      locations: _locations,
-      participants: _participants,
-      props: _props,
+      locations: selectedLocations.map((location) => location.title).toList(),
+      participants: selectedParticipants
+          .map((participant) => participant.name)
+          .toList(),
+      props: selectedProps.map((prop) => prop.title).toList(),
+      locationIds: selectedLocations.map((location) => location.id).toList(),
+      participantIds: selectedParticipants
+          .map((participant) => participant.id)
+          .toList(),
+      propIds: selectedProps.map((prop) => prop.id).toList(),
       notes: _notesController.text.trim(),
       moodboardImages: List.from(_moodboardImages),
     );
@@ -234,9 +272,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
   }
 
   // Видалення
-  Future<void> _deleteShoot(
-    BuildContext dialogContext,
-  ) async {
+  Future<void> _deleteShoot(BuildContext dialogContext) async {
     final provider = context.read<ShootProvider>();
 
     final index = provider.shoots.indexWhere(
@@ -273,6 +309,34 @@ class _EditShootScreenState extends State<EditShootScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocations = context.watch<LocationProvider>().locations;
+    final currentParticipants = context
+        .watch<ParticipantProvider>()
+        .participants;
+    final currentProps = context.watch<PropProvider>().props;
+
+    final locationLabels = resolveEntityLabels(
+      entities: currentLocations,
+      selectedIds: _locationIds,
+      legacyNames: _locations,
+      idOf: (location) => location.id,
+      labelOf: (location) => location.title,
+    );
+    final participantLabels = resolveEntityLabels(
+      entities: currentParticipants,
+      selectedIds: _participantIds,
+      legacyNames: _participants,
+      idOf: (participant) => participant.id,
+      labelOf: (participant) => participant.name,
+    );
+    final propLabels = resolveEntityLabels(
+      entities: currentProps,
+      selectedIds: _propIds,
+      legacyNames: _props,
+      idOf: (prop) => prop.id,
+      labelOf: (prop) => prop.title,
+    );
+
     return FormScreenLayout(
       title: 'Edit Shoot',
       activeSidebarIndex: 0,
@@ -280,21 +344,15 @@ class _EditShootScreenState extends State<EditShootScreen> {
 
       footer: Row(
         children: [
-          AppDeleteButton(
-            onPressed: _showDeleteDialog,
-          ),
+          AppDeleteButton(onPressed: _showDeleteDialog),
 
           const Spacer(),
 
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
 
           const SizedBox(width: 16),
 
-          AppSaveButton(
-            onPressed: _saveShoot,
-          ),
+          AppSaveButton(onPressed: _saveShoot),
         ],
       ),
 
@@ -338,7 +396,8 @@ class _EditShootScreenState extends State<EditShootScreen> {
                       label: 'Date',
                       hintText: 'Select date',
                       controller: TextEditingController(
-                        text: '${_selectedDate.day}.'
+                        text:
+                            '${_selectedDate.day}.'
                             '${_selectedDate.month}.'
                             '${_selectedDate.year}',
                       ),
@@ -369,7 +428,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
               Expanded(
                 child: AddEntityButton(
                   label: 'Location',
-                  selectedItems: _locations,
+                  selectedItems: locationLabels,
                   onTap: _selectLocations,
                 ),
               ),
@@ -379,7 +438,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
               Expanded(
                 child: AddEntityButton(
                   label: 'Participants',
-                  selectedItems: _participants,
+                  selectedItems: participantLabels,
                   onTap: _selectParticipants,
                 ),
               ),
@@ -389,7 +448,7 @@ class _EditShootScreenState extends State<EditShootScreen> {
               Expanded(
                 child: AddEntityButton(
                   label: 'Props',
-                  selectedItems: _props,
+                  selectedItems: propLabels,
                   onTap: _selectProps,
                 ),
               ),

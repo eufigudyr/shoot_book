@@ -15,6 +15,7 @@ import '../../core/providers/prop_provider.dart';
 import '../../core/models/prop_model.dart';
 
 import '../../core/providers/participant_provider.dart';
+
 import 'package:shoot_book/core/models/participant_model.dart';
 
 import '../../core/providers/location_provider.dart';
@@ -22,7 +23,7 @@ import '../../core/models/location_model.dart';
 
 import '../../core/models/shoot_model.dart';
 import '../../core/providers/shoot_provider.dart';
-
+import '../../core/helpers/entity_reference_helper.dart';
 
 class AddShootScreen extends StatefulWidget {
   const AddShootScreen({super.key});
@@ -36,13 +37,13 @@ class _AddShootScreenState extends State<AddShootScreen> {
   final _typeController = TextEditingController();
   final _timeController = TextEditingController();
   final _notesController = TextEditingController();
-  
-  DateTime _selectedDate = DateTime.now();
-  final List<String> _moodboardImages = []; 
 
-  List<PropModel> _selectedProps = [];
-  List<LocationModel> _selectedLocations = [];
-  List<ParticipantModel> _selectedParticipants = [];
+  DateTime _selectedDate = DateTime.now();
+  final List<String> _moodboardImages = [];
+
+  List<String> _selectedPropIds = [];
+  List<String> _selectedLocationIds = [];
+  List<String> _selectedParticipantIds = [];
 
   @override
   void dispose() {
@@ -69,28 +70,29 @@ class _AddShootScreenState extends State<AddShootScreen> {
   }
 
   Future<void> _selectProps() async {
-  final propProvider = context.read<PropProvider>();
+    final propProvider = context.read<PropProvider>();
 
-  final selected = await showDialog<List<PropModel>>(
-    context: context,
-    builder: (context) {
-      return EntityPickerDialog<PropModel>(
-        title: 'Select Props',
-        items: propProvider.props,
-        initialSelected: _selectedProps,
-        multiSelect: true,
+    final selected = await showDialog<List<PropModel>>(
+      context: context,
+      builder: (context) {
+        return EntityPickerDialog<PropModel>(
+          title: 'Select Props',
+          items: propProvider.props,
+          initialSelected: propProvider.props
+              .where((prop) => _selectedPropIds.contains(prop.id))
+              .toList(),
+          multiSelect: true,
 
-        titleBuilder: (prop) => prop.title,
+          titleBuilder: (prop) => prop.title,
 
-        subtitleBuilder: (prop) =>
-            'Available quantity: ${prop.quantity}',
-      );
-    },
-  );
+          subtitleBuilder: (prop) => 'Available quantity: ${prop.quantity}',
+        );
+      },
+    );
 
     if (selected != null && mounted) {
       setState(() {
-        _selectedProps = selected;
+        _selectedPropIds = selected.map((prop) => prop.id).toList();
       });
     }
   }
@@ -99,24 +101,30 @@ class _AddShootScreenState extends State<AddShootScreen> {
     final participantProvider = context.read<ParticipantProvider>();
 
     final selected = await showDialog<List<ParticipantModel>>(
-    context: context,
-    builder: (context) {
-      return EntityPickerDialog<ParticipantModel>(
-        title: 'Select Participants',
-        items: participantProvider.participants,
-        initialSelected: _selectedParticipants,
-        multiSelect: true,
-        titleBuilder: (part) => part.name,
-      );
-    },
-  );
+      context: context,
+      builder: (context) {
+        return EntityPickerDialog<ParticipantModel>(
+          title: 'Select Participants',
+          items: participantProvider.participants,
+          initialSelected: participantProvider.participants
+              .where(
+                (participant) =>
+                    _selectedParticipantIds.contains(participant.id),
+              )
+              .toList(),
+          multiSelect: true,
+          titleBuilder: (part) => part.name,
+        );
+      },
+    );
     if (selected != null && mounted) {
       setState(() {
-        _selectedParticipants = selected;
+        _selectedParticipantIds = selected
+            .map((participant) => participant.id)
+            .toList();
       });
     }
   }
-
 
   Future<void> _selectLocations() async {
     final provider = context.read<LocationProvider>();
@@ -127,7 +135,9 @@ class _AddShootScreenState extends State<AddShootScreen> {
         return EntityPickerDialog<LocationModel>(
           title: 'Select Locations',
           items: provider.locations,
-          initialSelected: _selectedLocations,
+          initialSelected: provider.locations
+              .where((location) => _selectedLocationIds.contains(location.id))
+              .toList(),
           multiSelect: false,
           titleBuilder: (location) => location.title,
         );
@@ -136,21 +146,36 @@ class _AddShootScreenState extends State<AddShootScreen> {
 
     if (selected != null && mounted) {
       setState(() {
-        _selectedLocations = selected;
+        _selectedLocationIds = selected.map((location) => location.id).toList();
       });
     }
   }
 
-
   Future<void> _saveShoot() async {
     if (_titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter shoot title'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please enter shoot title')));
       return;
     }
+
+    final selectedLocations = context
+        .read<LocationProvider>()
+        .locations
+        .where((location) => _selectedLocationIds.contains(location.id))
+        .toList();
+    final selectedParticipants = context
+        .read<ParticipantProvider>()
+        .participants
+        .where(
+          (participant) => _selectedParticipantIds.contains(participant.id),
+        )
+        .toList();
+    final selectedProps = context
+        .read<PropProvider>()
+        .props
+        .where((prop) => _selectedPropIds.contains(prop.id))
+        .toList();
 
     final newShoot = ShootModel(
       title: _titleController.text.trim(),
@@ -158,17 +183,16 @@ class _AddShootScreenState extends State<AddShootScreen> {
       date: _selectedDate,
       timeFrame: _timeController.text.trim(),
 
-      locations: _selectedLocations
-          .map((e) => e.title)
+      locations: selectedLocations.map((location) => location.title).toList(),
+      participants: selectedParticipants
+          .map((participant) => participant.name)
           .toList(),
-
-      participants: _selectedParticipants
-          .map((e) => e.name)
+      props: selectedProps.map((prop) => prop.title).toList(),
+      locationIds: selectedLocations.map((location) => location.id).toList(),
+      participantIds: selectedParticipants
+          .map((participant) => participant.id)
           .toList(),
-
-      props: _selectedProps
-          .map((e) => e.title)
-          .toList(),
+      propIds: selectedProps.map((prop) => prop.id).toList(),
 
       notes: _notesController.text.trim(),
       moodboardImages: List.from(_moodboardImages),
@@ -181,9 +205,33 @@ class _AddShootScreenState extends State<AddShootScreen> {
     Navigator.pop(context);
   }
 
-
   @override
   Widget build(BuildContext context) {
+    final locations = context.watch<LocationProvider>().locations;
+    final participants = context.watch<ParticipantProvider>().participants;
+    final props = context.watch<PropProvider>().props;
+    final selectedLocationLabels = resolveEntityLabels(
+      entities: locations,
+      selectedIds: _selectedLocationIds,
+      legacyNames: const [],
+      idOf: (location) => location.id,
+      labelOf: (location) => location.title,
+    );
+    final selectedParticipantLabels = resolveEntityLabels(
+      entities: participants,
+      selectedIds: _selectedParticipantIds,
+      legacyNames: const [],
+      idOf: (participant) => participant.id,
+      labelOf: (participant) => participant.name,
+    );
+    final selectedPropLabels = resolveEntityLabels(
+      entities: props,
+      selectedIds: _selectedPropIds,
+      legacyNames: const [],
+      idOf: (prop) => prop.id,
+      labelOf: (prop) => prop.title,
+    );
+
     return FormScreenLayout(
       title: 'Schedule New Shoot',
       activeSidebarIndex: 0,
@@ -191,13 +239,9 @@ class _AddShootScreenState extends State<AddShootScreen> {
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          AppSaveButton(
-            onPressed: _saveShoot,
-          ),
+          AppSaveButton(onPressed: _saveShoot),
           const SizedBox(width: 16),
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
         ],
       ),
       child: Column(
@@ -225,40 +269,41 @@ class _AddShootScreenState extends State<AddShootScreen> {
               ),
             ],
           ),
-          
-            // Дата та Час
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: _pickDate,
-                    child: AbsorbPointer(
-                      child: DefLabeledField(
-                        label: 'Date',
-                        hintText: 'Select date',
-                        controller: TextEditingController(
-                          text: '${_selectedDate.day}.'
-                              '${_selectedDate.month}.'
-                              '${_selectedDate.year}',
-                        ),
+
+          // Дата та Час
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: _pickDate,
+                  child: AbsorbPointer(
+                    child: DefLabeledField(
+                      label: 'Date',
+                      hintText: 'Select date',
+                      controller: TextEditingController(
+                        text:
+                            '${_selectedDate.day}.'
+                            '${_selectedDate.month}.'
+                            '${_selectedDate.year}',
                       ),
                     ),
                   ),
                 ),
+              ),
 
-                const SizedBox(width: 16),
+              const SizedBox(width: 16),
 
-                Expanded(
-                  child: TimeFramePicker(
-                    initialValue: _timeController.text,
-                    onChanged: (value) {
-                      _timeController.text = value;
-                    },
-                  ),
+              Expanded(
+                child: TimeFramePicker(
+                  initialValue: _timeController.text,
+                  onChanged: (value) {
+                    _timeController.text = value;
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
 
           // Локація, Учасники, Реквізит
           Row(
@@ -267,33 +312,27 @@ class _AddShootScreenState extends State<AddShootScreen> {
               Expanded(
                 child: AddEntityButton(
                   label: 'Location',
-                  selectedItems: _selectedLocations
-                      .map((e) => e.title)
-                      .toList(),
+                  selectedItems: selectedLocationLabels,
                   onTap: _selectLocations,
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Учасники
               Expanded(
                 child: AddEntityButton(
                   label: 'Participants',
-                  selectedItems: _selectedParticipants
-                      .map((e) => e.name)
-                      .toList(),
+                  selectedItems: selectedParticipantLabels,
                   onTap: _selectParticipants,
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Реквізити
               Expanded(
                 child: AddEntityButton(
                   label: 'Props',
-                  selectedItems: _selectedProps
-                      .map((prop) => prop.title)
-                      .toList(),
+                  selectedItems: selectedPropLabels,
                   onTap: _selectProps,
                 ),
               ),
@@ -318,12 +357,14 @@ class _AddShootScreenState extends State<AddShootScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          
+
           MoodboardUploader(
             imageUrls: _moodboardImages,
             onAddTap: () {
               setState(() {
-                _moodboardImages.add('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=200&auto=format&fit=crop');
+                _moodboardImages.add(
+                  'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=200&auto=format&fit=crop',
+                );
               });
             },
             onRemove: (index) {
@@ -334,7 +375,6 @@ class _AddShootScreenState extends State<AddShootScreen> {
           ),
         ],
       ),
-      
     );
   }
 }

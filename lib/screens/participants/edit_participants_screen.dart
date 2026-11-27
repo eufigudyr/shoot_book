@@ -24,12 +24,10 @@ class EditParticipantScreen extends StatefulWidget {
   });
 
   @override
-  State<EditParticipantScreen> createState() =>
-      _EditParticipantScreenState();
+  State<EditParticipantScreen> createState() => _EditParticipantScreenState();
 }
 
-class _EditParticipantScreenState
-    extends State<EditParticipantScreen> {
+class _EditParticipantScreenState extends State<EditParticipantScreen> {
   late TextEditingController _nameController;
   late TextEditingController _contactController;
   late TextEditingController _notesController;
@@ -49,9 +47,7 @@ class _EditParticipantScreenState
   void initState() {
     super.initState();
 
-    _nameController = TextEditingController(
-      text: widget.participantData.name,
-    );
+    _nameController = TextEditingController(text: widget.participantData.name);
 
     _contactController = TextEditingController(
       text: widget.participantData.contactInfo,
@@ -78,6 +74,7 @@ class _EditParticipantScreenState
 
   void _saveChanges() {
     final updatedParticipant = ParticipantModel(
+      id: widget.participantData.id,
       name: _nameController.text,
       role: _selectedRole ?? '',
       contactInfo: _contactController.text,
@@ -86,17 +83,17 @@ class _EditParticipantScreenState
     );
 
     context.read<ParticipantProvider>().updateParticipant(
-          widget.participantIndex,
-          updatedParticipant,
-        );
+      widget.participantIndex,
+      updatedParticipant,
+    );
 
     Navigator.pop(context);
   }
 
   void _deleteParticipant() {
-    context
-        .read<ParticipantProvider>()
-        .deleteParticipant(widget.participantIndex);
+    context.read<ParticipantProvider>().deleteParticipant(
+      widget.participantIndex,
+    );
 
     Navigator.pop(context);
   }
@@ -107,8 +104,7 @@ class _EditParticipantScreenState
       builder: (context) {
         return DeleteConfirmationDialog(
           title: 'Delete this participant?',
-          description:
-              'This action cannot be undone. The participant will be permanently removed from your list.',
+          description: 'This action cannot be undone. The participant will be permanently removed from your list.',
           itemName: _nameController.text.isEmpty
               ? 'Unnamed Participant'
               : _nameController.text,
@@ -125,17 +121,11 @@ class _EditParticipantScreenState
       activeSidebarIndex: 3,
       footer: Row(
         children: [
-          AppDeleteButton(
-            onPressed: _showDeleteDialog,
-          ),
+          AppDeleteButton(onPressed: _showDeleteDialog),
           const Spacer(),
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
           const SizedBox(width: 16),
-          AppSaveChangesButton(
-            onPressed: _saveChanges,
-          ),
+          AppSaveChangesButton(onPressed: _saveChanges),
         ],
       ),
       child: Column(

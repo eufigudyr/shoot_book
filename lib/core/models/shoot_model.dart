@@ -1,4 +1,3 @@
-
 class ShootModel {
   final String id;
 
@@ -11,6 +10,9 @@ class ShootModel {
   final List<String> locations;
   final List<String> participants;
   final List<String> props;
+  final List<String> locationIds;
+  final List<String> participantIds;
+  final List<String> propIds;
 
   final String notes;
   final List<String> moodboardImages;
@@ -24,6 +26,9 @@ class ShootModel {
     this.locations = const [],
     this.participants = const [],
     this.props = const [],
+    this.locationIds = const [],
+    this.participantIds = const [],
+    this.propIds = const [],
     required this.notes,
     this.moodboardImages = const [],
   }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString();
@@ -39,6 +44,9 @@ class ShootModel {
       'locations': locations,
       'participants': participants,
       'props': props,
+      'locationIds': locationIds,
+      'participantIds': participantIds,
+      'propIds': propIds,
       'notes': notes,
       'moodboardImages': moodboardImages,
     };
@@ -55,9 +63,11 @@ class ShootModel {
       locations: List<String>.from(json['locations'] ?? []),
       participants: List<String>.from(json['participants'] ?? []),
       props: List<String>.from(json['props'] ?? []),
+      locationIds: List<String>.from(json['locationIds'] ?? []),
+      participantIds: List<String>.from(json['participantIds'] ?? []),
+      propIds: List<String>.from(json['propIds'] ?? []),
       notes: json['notes'] ?? '',
-      moodboardImages:
-          List<String>.from(json['moodboardImages'] ?? []),
+      moodboardImages: List<String>.from(json['moodboardImages'] ?? []),
     );
   }
 }

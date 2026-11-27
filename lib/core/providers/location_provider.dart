@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/location_model.dart';
 import '../services/local_storage_service.dart';
+import 'user_scoped_provider.dart';
 
-class LocationProvider extends ChangeNotifier {
-  final LocalStorageService _storage = LocalStorageService();
-  
+class LocationProvider extends UserScopedProvider {
   // Ключ, під яким дані зберігаються на диску
   static const String _storageKey = 'locations_data';
 
@@ -15,25 +15,57 @@ class LocationProvider extends ChangeNotifier {
   List<LocationModel> get locations => _locations;
   bool get isLoading => _isLoading;
 
+  @override
+  Future<void> onUserChanged() async {
+    _locations = [];
+    _isLoading = false;
+    notifyListeners();
+    await loadLocations();
+  }
+
   // Завантаження даних
   Future<void> loadLocations() async {
+    final loadUserId = userId;
+    final loadVersion = beginLoad();
+    final storage = LocalStorageService(userId: loadUserId);
     _isLoading = true;
     notifyListeners();
 
     try {
-      final List<Map<String, dynamic>> rawData = await _storage.loadList(_storageKey);
+      final List<Map<String, dynamic>> rawData = await storage.loadList(
+        _storageKey,
+      );
+      if (!isCurrentLoad(loadVersion, loadUserId)) return;
 
       if (rawData.isEmpty) {
-        _locations = _getInitialMockLocations();
-        await _saveToDisk();
+        final initialized = await storage.isInitialized(_storageKey);
+        if (!isCurrentLoad(loadVersion, loadUserId)) return;
+
+        if (initialized) {
+          _locations = [];
+        } else {
+          _locations = _getInitialMockLocations();
+          await _saveToDisk(storage: storage);
+        }
       } else {
-        _locations = rawData.map((json) => LocationModel.fromJson(json)).toList();
+        _locations = rawData
+            .map((json) => LocationModel.fromJson(json))
+            .toList();
+        if (rawData.any(
+          (json) => json['id'] == null || json['id'].toString().isEmpty,
+        )) {
+          await _saveToDisk(storage: storage);
+        }
       }
     } catch (e) {
-      debugPrint('Помилка завантаження локацій: $e');
+      if (isCurrentLoad(loadVersion, loadUserId)) {
+        debugPrint('Помилка завантаження локацій: $e');
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners(); // оновлення ui
+      if (isCurrentLoad(loadVersion, loadUserId)) {
+        _isLoading = false;
+        notifyListeners(); // оновлення ui
+      }
     }
   }
 
@@ -59,10 +91,14 @@ class LocationProvider extends ChangeNotifier {
   }
 
   // Допоміжний метод для збереження
-  Future<void> _saveToDisk() async {
-    final List<Map<String, dynamic>> dataToSave = 
-        _locations.map((l) => l.toJson()).toList();
-    await _storage.saveList(_storageKey, dataToSave);
+  Future<void> _saveToDisk({LocalStorageService? storage}) async {
+    final List<Map<String, dynamic>> dataToSave = _locations
+        .map((l) => l.toJson())
+        .toList();
+    await (storage ?? LocalStorageService(userId: userId)).saveList(
+      _storageKey,
+      dataToSave,
+    );
   }
 
   // Тимчасові дані
