@@ -1,17 +1,18 @@
-import 'package:flutter/foundation.dart';
-import 'package:shoot_book/core/models/participant_model.dart';
+import 'dart:async';
 
-import '../services/local_storage_service.dart';
+import 'package:flutter/foundation.dart';
+
+import '../models/participant_model.dart';
+import '../services/firestore_service.dart';
 import 'user_scoped_provider.dart';
 
 class ParticipantProvider extends UserScopedProvider {
-  // Ключ, під яким дані зберігаються на диску
-  static const String _storageKey = 'participants_data';
+  final FirestoreService _firestore = FirestoreService();
+  StreamSubscription<List<ParticipantModel>>? _subscription;
 
   List<ParticipantModel> _participants = [];
   bool _isLoading = false;
 
-  // Гетери для UI
   List<ParticipantModel> get participants => _participants;
   bool get isLoading => _isLoading;
 
@@ -23,111 +24,76 @@ class ParticipantProvider extends UserScopedProvider {
     await loadParticipants();
   }
 
-  // Завантаження даних при старті
   Future<void> loadParticipants() async {
     final loadUserId = userId;
     final loadVersion = beginLoad();
-    final storage = LocalStorageService(userId: loadUserId);
-    _isLoading = true;
-    notifyListeners(); // Показуємо лоадер
+    final previousSubscription = _subscription;
+    _subscription = null;
+    await previousSubscription?.cancel();
+    if (!isCurrentLoad(loadVersion, loadUserId)) return;
 
-    try {
-      final List<Map<String, dynamic>> rawData = await storage.loadList(
-        _storageKey,
-      );
-      if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-      if (rawData.isEmpty) {
-        final initialized = await storage.isInitialized(_storageKey);
-        if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-        if (initialized) {
-          _participants = [];
-        } else {
-          _participants = _getInitialMockParticipants();
-          await _saveToDisk(storage: storage);
-        }
-      } else {
-        _participants = rawData
-            .map((json) => ParticipantModel.fromJson(json))
-            .toList();
-        if (rawData.any(
-          (json) => json['id'] == null || json['id'].toString().isEmpty,
-        )) {
-          await _saveToDisk(storage: storage);
-        }
-      }
-    } catch (e) {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        debugPrint('Помилка завантаження учасника: $e');
-      }
-    } finally {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        _isLoading = false;
-        notifyListeners(); // оновлення ui
-      }
+    if (loadUserId == null) {
+      _participants = [];
+      _isLoading = false;
+      notifyListeners();
+      return;
     }
+
+    _isLoading = true;
+    notifyListeners();
+    _subscription = _firestore
+        .getParticipantsStream(loadUserId)
+        .listen(
+          (participants) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            _participants = participants;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            debugPrint('Помилка завантаження учасників: $error');
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
-  // Додавання
   Future<void> addParticipant(ParticipantModel participant) async {
-    _participants.add(participant);
-    await _saveToDisk();
-    notifyListeners();
+    await _firestore.addParticipant(_requireUserId(), participant);
   }
 
-  // Видалення
   Future<void> deleteParticipant(int index) async {
-    _participants.removeAt(index);
-    await _saveToDisk();
-    notifyListeners();
+    if (index < 0 || index >= _participants.length) return;
+    await _firestore.deleteParticipant(
+      _requireUserId(),
+      _participants[index].id,
+    );
   }
 
-  // Редагування
   Future<void> updateParticipant(
     int index,
     ParticipantModel updatedParticipant,
   ) async {
-    _participants[index] = updatedParticipant;
-    await _saveToDisk();
-    notifyListeners();
-  }
-
-  // Допоміжний метод для збереження
-  Future<void> _saveToDisk({LocalStorageService? storage}) async {
-    final List<Map<String, dynamic>> dataToSave = _participants
-        .map((l) => l.toJson())
-        .toList();
-    await (storage ?? LocalStorageService(userId: userId)).saveList(
-      _storageKey,
-      dataToSave,
+    if (index < 0 || index >= _participants.length) return;
+    await _firestore.updateParticipant(
+      _requireUserId(),
+      _participants[index].id,
+      updatedParticipant,
     );
   }
 
-  // Тимчасові дані
-  List<ParticipantModel> _getInitialMockParticipants() {
-    return [
-      ParticipantModel(
-        name: 'Alisha Miller',
-        role: 'Model',
-        notes: 'Vanguard Models Management • Seattle Agency',
-        contactInfo: 'alisha@vanguard.com',
-        imageUrl: '',
-      ),
-      ParticipantModel(
-        name: 'David Ling',
-        role: 'Photographer',
-        notes: 'Freelance wardrobe curator • Rustic and vintage specialist',
-        contactInfo: '(555) 293-1104',
-        imageUrl: '',
-      ),
-      ParticipantModel(
-        name: 'Kevin Porter',
-        role: 'Stylist',
-        notes: 'Vanguard Models Management • Seattle Agency',
-        contactInfo: 'alisha@vanguard.com',
-        imageUrl: '',
-      ),
-    ];
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  String _requireUserId() {
+    final currentUserId = userId;
+    if (currentUserId == null) {
+      throw StateError('A signed-in user is required to modify participants.');
+    }
+    return currentUserId;
   }
 }

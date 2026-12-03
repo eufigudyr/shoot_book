@@ -1,17 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/location_model.dart';
-import '../services/local_storage_service.dart';
+import '../services/firestore_service.dart';
 import 'user_scoped_provider.dart';
 
 class LocationProvider extends UserScopedProvider {
-  // Ключ, під яким дані зберігаються на диску
-  static const String _storageKey = 'locations_data';
+  final FirestoreService _firestore = FirestoreService();
+  StreamSubscription<List<LocationModel>>? _subscription;
 
   List<LocationModel> _locations = [];
   bool _isLoading = false;
 
-  // Гетери для UI
   List<LocationModel> get locations => _locations;
   bool get isLoading => _isLoading;
 
@@ -23,105 +24,70 @@ class LocationProvider extends UserScopedProvider {
     await loadLocations();
   }
 
-  // Завантаження даних
   Future<void> loadLocations() async {
     final loadUserId = userId;
     final loadVersion = beginLoad();
-    final storage = LocalStorageService(userId: loadUserId);
+    final previousSubscription = _subscription;
+    _subscription = null;
+    await previousSubscription?.cancel();
+    if (!isCurrentLoad(loadVersion, loadUserId)) return;
+
+    if (loadUserId == null) {
+      _locations = [];
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     _isLoading = true;
     notifyListeners();
-
-    try {
-      final List<Map<String, dynamic>> rawData = await storage.loadList(
-        _storageKey,
-      );
-      if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-      if (rawData.isEmpty) {
-        final initialized = await storage.isInitialized(_storageKey);
-        if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-        if (initialized) {
-          _locations = [];
-        } else {
-          _locations = _getInitialMockLocations();
-          await _saveToDisk(storage: storage);
-        }
-      } else {
-        _locations = rawData
-            .map((json) => LocationModel.fromJson(json))
-            .toList();
-        if (rawData.any(
-          (json) => json['id'] == null || json['id'].toString().isEmpty,
-        )) {
-          await _saveToDisk(storage: storage);
-        }
-      }
-    } catch (e) {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        debugPrint('Помилка завантаження локацій: $e');
-      }
-    } finally {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        _isLoading = false;
-        notifyListeners(); // оновлення ui
-      }
-    }
+    _subscription = _firestore
+        .getLocationsStream(loadUserId)
+        .listen(
+          (locations) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            _locations = locations;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            debugPrint('Помилка завантаження локацій: $error');
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
-  // Додавання
   Future<void> addLocation(LocationModel location) async {
-    _locations.add(location);
-    await _saveToDisk();
-    notifyListeners();
+    await _firestore.addLocation(_requireUserId(), location);
   }
 
-  // Видалення
   Future<void> deleteLocation(int index) async {
-    _locations.removeAt(index);
-    await _saveToDisk();
-    notifyListeners();
+    if (index < 0 || index >= _locations.length) return;
+    await _firestore.deleteLocation(_requireUserId(), _locations[index].id);
   }
 
-  // Редагування
   Future<void> updateLocation(int index, LocationModel updatedLocation) async {
-    _locations[index] = updatedLocation;
-    await _saveToDisk();
-    notifyListeners();
-  }
-
-  // Допоміжний метод для збереження
-  Future<void> _saveToDisk({LocalStorageService? storage}) async {
-    final List<Map<String, dynamic>> dataToSave = _locations
-        .map((l) => l.toJson())
-        .toList();
-    await (storage ?? LocalStorageService(userId: userId)).saveList(
-      _storageKey,
-      dataToSave,
+    if (index < 0 || index >= _locations.length) return;
+    await _firestore.updateLocation(
+      _requireUserId(),
+      _locations[index].id,
+      updatedLocation,
     );
   }
 
-  // Тимчасові дані
-  List<LocationModel> _getInitialMockLocations() {
-    return [
-      LocationModel(
-        title: 'Forest Cabin',
-        subtitle: 'Highland Forest Reserve, Cabin 4B',
-        notes: '400\$ a day',
-        imageUrl: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?q=80&w=600&auto=format&fit=crop',
-      ),
-      LocationModel(
-        title: 'Studio 11',
-        subtitle: '1102 Broadway, New York',
-        notes: '\$120 an hour',
-        imageUrl: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=600&auto=format&fit=crop',
-      ),
-      LocationModel(
-        title: 'Arts District Alleys',
-        subtitle: '4th Street Alleys, Los Angeles, CA',
-        notes: 'Public • Crowded after 4 PM',
-        imageUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=600&auto=format&fit=crop',
-      ),
-    ];
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  String _requireUserId() {
+    final currentUserId = userId;
+    if (currentUserId == null) {
+      throw StateError('A signed-in user is required to modify locations.');
+    }
+    return currentUserId;
   }
 }

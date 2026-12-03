@@ -1,3 +1,5 @@
+import 'entity_id.dart';
+
 class ShootModel {
   final String id;
 
@@ -31,7 +33,7 @@ class ShootModel {
     this.propIds = const [],
     required this.notes,
     this.moodboardImages = const [],
-  }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString();
+  }) : id = resolveEntityId(id);
 
   // Перетворення моделі в Map
   Map<String, dynamic> toJson() {
@@ -53,9 +55,9 @@ class ShootModel {
   }
 
   // Створення моделі з Map
-  factory ShootModel.fromJson(Map<String, dynamic> json) {
+  factory ShootModel.fromJson(Map<String, dynamic> json, [String? docId]) {
     return ShootModel(
-      id: json['id'] ?? '',
+      id: resolveEntityId(docId ?? json['id']),
       title: json['title'] ?? '',
       type: json['type'] ?? '',
       date: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),

@@ -13,9 +13,7 @@ class PropModel {
     required this.quantity,
     required this.description,
     required this.imageUrl,
-  }) : id = id == null || id.isEmpty
-           ? generateEntityId()
-           : id;
+  }) : id = resolveEntityId(id);
 
   // Перетворення в Map
   Map<String, dynamic> toJson() {
@@ -29,9 +27,9 @@ class PropModel {
   }
 
   // Створення моделі з Map
-  factory PropModel.fromJson(Map<String, dynamic> json) {
+  factory PropModel.fromJson(Map<String, dynamic> json, [String? docId]) {
     return PropModel(
-      id: json['id']?.toString(),
+      id: resolveEntityId(docId ?? json['id']),
       title: json['title'] ?? '',
       quantity: json['quantity'] ?? '',
       description: json['description'] ?? '',

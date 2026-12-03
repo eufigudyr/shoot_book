@@ -1,17 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/shoot_model.dart';
-import '../services/local_storage_service.dart';
+import '../services/firestore_service.dart';
 import 'user_scoped_provider.dart';
 
 class ShootProvider extends UserScopedProvider {
-  // Ключ для збереження даних
-  static const String _storageKey = 'shoots_data';
+  final FirestoreService _firestore = FirestoreService();
+  StreamSubscription<List<ShootModel>>? _subscription;
 
   List<ShootModel> _shoots = [];
   bool _isLoading = false;
 
-  // Гетери для UI
   List<ShootModel> get shoots => _shoots;
   bool get isLoading => _isLoading;
 
@@ -23,108 +24,70 @@ class ShootProvider extends UserScopedProvider {
     await loadShoots();
   }
 
-  // Завантаження зйомок
   Future<void> loadShoots() async {
     final loadUserId = userId;
     final loadVersion = beginLoad();
-    final storage = LocalStorageService(userId: loadUserId);
+    final previousSubscription = _subscription;
+    _subscription = null;
+    await previousSubscription?.cancel();
+    if (!isCurrentLoad(loadVersion, loadUserId)) return;
+
+    if (loadUserId == null) {
+      _shoots = [];
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     _isLoading = true;
     notifyListeners();
-
-    try {
-      final List<Map<String, dynamic>> rawData = await storage.loadList(
-        _storageKey,
-      );
-      if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-      if (rawData.isEmpty) {
-        final initialized = await storage.isInitialized(_storageKey);
-        if (!isCurrentLoad(loadVersion, loadUserId)) return;
-
-        if (initialized) {
-          _shoots = [];
-        } else {
-          _shoots = _getInitialMockShoots();
-          await _saveToDisk(storage: storage);
-        }
-      } else {
-        _shoots = rawData.map((json) => ShootModel.fromJson(json)).toList();
-      }
-    } catch (e) {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        debugPrint('Помилка завантаження зйомок: $e');
-      }
-    } finally {
-      if (isCurrentLoad(loadVersion, loadUserId)) {
-        _isLoading = false;
-        notifyListeners();
-      }
-    }
+    _subscription = _firestore
+        .getShootsStream(loadUserId)
+        .listen(
+          (shoots) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            _shoots = shoots;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            if (!isCurrentLoad(loadVersion, loadUserId)) return;
+            debugPrint('Помилка завантаження зйомок: $error');
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
-  // Додавання зйомки
   Future<void> addShoot(ShootModel shoot) async {
-    _shoots.add(shoot);
-
-    await _saveToDisk();
-    notifyListeners();
+    await _firestore.addShoot(_requireUserId(), shoot);
   }
 
-  // Видалення за індексом
   Future<void> deleteShoot(int index) async {
     if (index < 0 || index >= _shoots.length) return;
-
-    _shoots.removeAt(index);
-
-    await _saveToDisk();
-    notifyListeners();
+    await _firestore.deleteShoot(_requireUserId(), _shoots[index].id);
   }
 
-  // Редагування за індексом
   Future<void> updateShoot(int index, ShootModel updatedShoot) async {
     if (index < 0 || index >= _shoots.length) return;
-
-    _shoots[index] = updatedShoot;
-
-    await _saveToDisk();
-    notifyListeners();
-  }
-
-  // Пошук зйомки за ID
-  ShootModel? getShootById(String id) {
-    try {
-      return _shoots.firstWhere((shoot) => shoot.id == id);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  // Збереження на диск
-  Future<void> _saveToDisk({LocalStorageService? storage}) async {
-    final List<Map<String, dynamic>> dataToSave = _shoots
-        .map((shoot) => shoot.toJson())
-        .toList();
-
-    await (storage ?? LocalStorageService(userId: userId)).saveList(
-      _storageKey,
-      dataToSave,
+    await _firestore.updateShoot(
+      _requireUserId(),
+      _shoots[index].id,
+      updatedShoot,
     );
   }
 
-  // Початкові тестові зйомки
-  List<ShootModel> _getInitialMockShoots() {
-    return [
-      ShootModel(
-        title: 'Autumn Portrait',
-        type: 'Portrait',
-        date: DateTime(2026, 11, 25),
-        timeFrame: '03:00 PM - 05:00 PM',
-        locations: ['Forest Cabin'],
-        participants: [],
-        props: [],
-        notes: 'Natural lighting and autumn atmosphere.',
-        moodboardImages: [],
-      ),
-    ];
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  String _requireUserId() {
+    final currentUserId = userId;
+    if (currentUserId == null) {
+      throw StateError('A signed-in user is required to modify shoots.');
+    }
+    return currentUserId;
   }
 }

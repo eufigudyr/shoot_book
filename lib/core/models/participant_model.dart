@@ -15,9 +15,7 @@ class ParticipantModel {
     required this.contactInfo,
     required this.notes,
     required this.imageUrl,
-  }) : id = id == null || id.isEmpty
-           ? generateEntityId()
-           : id;
+  }) : id = resolveEntityId(id);
 
   // Перетворення в Map
   Map<String, dynamic> toJson() {
@@ -32,9 +30,12 @@ class ParticipantModel {
   }
 
   // Створення моделі з Map
-  factory ParticipantModel.fromJson(Map<String, dynamic> json) {
+  factory ParticipantModel.fromJson(
+    Map<String, dynamic> json, [
+    String? docId,
+  ]) {
     return ParticipantModel(
-      id: json['id']?.toString(),
+      id: resolveEntityId(docId ?? json['id']),
       name: json['name'] ?? '',
       role: json['role'] ?? '',
       contactInfo: json['contactInfo'] ?? '',

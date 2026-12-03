@@ -13,9 +13,7 @@ class LocationModel {
     required this.subtitle,
     required this.notes,
     required this.imageUrl,
-  }) : id = id == null || id.isEmpty
-           ? generateEntityId()
-           : id;
+  }) : id = resolveEntityId(id);
 
   // Перетворення в Map
   Map<String, dynamic> toJson() {
@@ -23,18 +21,18 @@ class LocationModel {
       'id': id,
       'title': title,
       'subtitle': subtitle,
-      'extraInfo': notes,
+      'notes': notes,
       'imageUrl': imageUrl,
     };
   }
 
   // Створення моделі з Map
-  factory LocationModel.fromJson(Map<String, dynamic> json) {
+  factory LocationModel.fromJson(Map<String, dynamic> json, [String? docId]) {
     return LocationModel(
-      id: json['id']?.toString(),
+      id: resolveEntityId(docId ?? json['id']),
       title: json['title'] ?? '',
       subtitle: json['subtitle'] ?? '',
-      notes: json['extraInfo'] ?? '',
+      notes: json['notes'] ?? '',
       imageUrl: json['imageUrl'] ?? '',
     );
   }
