@@ -11,6 +11,8 @@ import '../../screens/home/home.dart';
 import 'package:aptabase_flutter/aptabase_flutter.dart';
 import '../../core/providers/auth_provider.dart';
 
+import '../../core/config/app_config.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -65,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isLoading = authProvider.isLoading;
 
     return AuthForm(
-      title: 'Welcome Back',
+      title: AppConfig.isProd ?  'Welcome back!': 'Welocome.Dev',
       subtitle: 'Sign in to manage your photoshoots',
      
       child: Form(
