@@ -4,40 +4,43 @@ import '../models/shoot_model.dart';
 import '../models/location_model.dart';
 import '../models/participant_model.dart';
 import '../models/prop_model.dart';
+import '../providers/firestore_sync_provider.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // --- ЗЙОМКИ ---
-  Future<void> addShoot(String userId, ShootModel shoot) async {
+  // зйомки
+  void addShoot(String userId, ShootModel shoot) {
     final document = _db
         .collection('users')
         .doc(userId)
         .collection('shoots')
         .doc(shoot.id);
-    await document.set(_withoutId(shoot.toJson()));
+    FirestoreSyncProvider.instance.trackWrite(
+      document.set(_withoutId(shoot.toJson())),
+    );
   }
 
-  Future<void> updateShoot(
-    String userId,
-    String shootId,
-    ShootModel shoot,
-  ) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('shoots')
-        .doc(shootId)
-        .update(_withoutId(shoot.toJson()));
+  void updateShoot(String userId, String shootId, ShootModel shoot) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('shoots')
+          .doc(shootId)
+          .update(_withoutId(shoot.toJson())),
+    );
   }
 
-  Future<void> deleteShoot(String userId, String shootId) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('shoots')
-        .doc(shootId)
-        .delete();
+  void deleteShoot(String userId, String shootId) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('shoots')
+          .doc(shootId)
+          .delete(),
+    );
   }
 
   Stream<List<ShootModel>> getShootsStream(String userId) {
@@ -53,36 +56,42 @@ class FirestoreService {
         });
   }
 
-  // --- ЛОКАЦІЇ ---
-  Future<void> addLocation(String userId, LocationModel location) async {
+  // локації
+  void addLocation(String userId, LocationModel location) {
     final document = _db
         .collection('users')
         .doc(userId)
         .collection('locations')
         .doc(location.id);
-    await document.set(_withoutId(location.toJson()));
+    FirestoreSyncProvider.instance.trackWrite(
+      document.set(_withoutId(location.toJson())),
+    );
   }
 
-  Future<void> updateLocation(
+  void updateLocation(
     String userId,
     String locationId,
     LocationModel location,
-  ) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('locations')
-        .doc(locationId)
-        .update(_withoutId(location.toJson()));
+  ) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('locations')
+          .doc(locationId)
+          .update(_withoutId(location.toJson())),
+    );
   }
 
-  Future<void> deleteLocation(String userId, String locationId) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('locations')
-        .doc(locationId)
-        .delete();
+  void deleteLocation(String userId, String locationId) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('locations')
+          .doc(locationId)
+          .delete(),
+    );
   }
 
   Stream<List<LocationModel>> getLocationsStream(String userId) {
@@ -98,39 +107,42 @@ class FirestoreService {
         });
   }
 
-  // --- УЧАСНИКИ ---
-  Future<void> addParticipant(
-    String userId,
-    ParticipantModel participant,
-  ) async {
+  // учасники
+  void addParticipant(String userId, ParticipantModel participant) {
     final document = _db
         .collection('users')
         .doc(userId)
         .collection('participants')
         .doc(participant.id);
-    await document.set(_withoutId(participant.toJson()));
+    FirestoreSyncProvider.instance.trackWrite(
+      document.set(_withoutId(participant.toJson())),
+    );
   }
 
-  Future<void> updateParticipant(
+  void updateParticipant(
     String userId,
     String participantId,
     ParticipantModel participant,
-  ) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('participants')
-        .doc(participantId)
-        .update(_withoutId(participant.toJson()));
+  ) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('participants')
+          .doc(participantId)
+          .update(_withoutId(participant.toJson())),
+    );
   }
 
-  Future<void> deleteParticipant(String userId, String participantId) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('participants')
-        .doc(participantId)
-        .delete();
+  void deleteParticipant(String userId, String participantId) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('participants')
+          .doc(participantId)
+          .delete(),
+    );
   }
 
   Stream<List<ParticipantModel>> getParticipantsStream(String userId) {
@@ -146,32 +158,38 @@ class FirestoreService {
         });
   }
 
-  // --- РЕКВІЗИТ ---
-  Future<void> addProp(String userId, PropModel prop) async {
+  // реквізит
+  void addProp(String userId, PropModel prop) {
     final document = _db
         .collection('users')
         .doc(userId)
         .collection('props')
         .doc(prop.id);
-    await document.set(_withoutId(prop.toJson()));
+    FirestoreSyncProvider.instance.trackWrite(
+      document.set(_withoutId(prop.toJson())),
+    );
   }
 
-  Future<void> updateProp(String userId, String propId, PropModel prop) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('props')
-        .doc(propId)
-        .update(_withoutId(prop.toJson()));
+  void updateProp(String userId, String propId, PropModel prop) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('props')
+          .doc(propId)
+          .update(_withoutId(prop.toJson())),
+    );
   }
 
-  Future<void> deleteProp(String userId, String propId) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('props')
-        .doc(propId)
-        .delete();
+  void deleteProp(String userId, String propId) {
+    FirestoreSyncProvider.instance.trackWrite(
+      _db
+          .collection('users')
+          .doc(userId)
+          .collection('props')
+          .doc(propId)
+          .delete(),
+    );
   }
 
   Stream<List<PropModel>> getPropsStream(String userId) {

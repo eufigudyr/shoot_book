@@ -9,7 +9,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: PhotoUploadField(imageUrl: '', onTap: () {}),
+          body: PhotoUploadField(
+            imageUrl: '',
+            folder: 'props',
+            onImageUploaded: (_) {},
+          ),
         ),
       ),
     );
@@ -22,7 +26,6 @@ void main() {
     tester,
   ) async {
     String? imageUrl = 'https://example.com/photo.jpg';
-    var addTapped = false;
     var removeTapped = false;
 
     await tester.pumpWidget(
@@ -31,12 +34,8 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => PhotoUploadField(
               imageUrl: imageUrl,
-              onTap: () {
-                addTapped = true;
-                setState(() {
-                  imageUrl = 'https://example.com/new-photo.jpg';
-                });
-              },
+              folder: 'props',
+              onImageUploaded: (url) => setState(() => imageUrl = url),
               onRemove: () {
                 removeTapped = true;
                 setState(() {
@@ -53,7 +52,6 @@ void main() {
     await tester.pump();
 
     expect(removeTapped, isTrue);
-    expect(addTapped, isFalse);
     expect(find.text('+ Add Photo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

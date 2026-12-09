@@ -50,7 +50,7 @@ class _EditPropScreenState extends State<EditPropScreen> {
     super.dispose();
   }
 
-  void _saveChanges() {
+  Future<void> _saveChanges() async {
     final updatedProp = PropModel(
       id: widget.propData.id,
       title: _nameController.text,
@@ -59,8 +59,19 @@ class _EditPropScreenState extends State<EditPropScreen> {
       imageUrl: _imageUrl ?? '',
     );
 
-    context.read<PropProvider>().updateProp(widget.propIndex, updatedProp);
-
+    try {
+      await context.read<PropProvider>().updateProp(
+        widget.propIndex,
+        updatedProp,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not update prop: $error')));
+      return;
+    }
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -116,11 +127,8 @@ class _EditPropScreenState extends State<EditPropScreen> {
           ),
           PhotoUploadField(
             imageUrl: _imageUrl,
-            onTap: () {
-              setState(() {
-                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
-              });
-            },
+            folder: 'props',
+            onImageUploaded: (imageUrl) => setState(() => _imageUrl = imageUrl),
             onRemove: () {
               setState(() {
                 _imageUrl = null;

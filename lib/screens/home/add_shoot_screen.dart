@@ -198,7 +198,15 @@ class _AddShootScreenState extends State<AddShootScreen> {
       moodboardImages: List.from(_moodboardImages),
     );
 
-    await context.read<ShootProvider>().addShoot(newShoot);
+    try {
+      await context.read<ShootProvider>().addShoot(newShoot);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save shoot: $error')));
+      return;
+    }
 
     if (!mounted) return;
 
@@ -360,13 +368,8 @@ class _AddShootScreenState extends State<AddShootScreen> {
 
           MoodboardUploader(
             imageUrls: _moodboardImages,
-            onAddTap: () {
-              setState(() {
-                _moodboardImages.add(
-                  'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=200&auto=format&fit=crop',
-                );
-              });
-            },
+            onImageAdded: (imageUrl) =>
+                setState(() => _moodboardImages.add(imageUrl)),
             onRemove: (index) {
               setState(() {
                 _moodboardImages.removeAt(index);

@@ -59,22 +59,25 @@ class LocationProvider extends UserScopedProvider {
         );
   }
 
-  Future<void> addLocation(LocationModel location) async {
-    await _firestore.addLocation(_requireUserId(), location);
+  Future<void> addLocation(LocationModel location) {
+    _firestore.addLocation(_requireUserId(), location);
+    return Future<void>.value();
   }
 
-  Future<void> deleteLocation(int index) async {
-    if (index < 0 || index >= _locations.length) return;
-    await _firestore.deleteLocation(_requireUserId(), _locations[index].id);
+  Future<void> deleteLocation(int index) {
+    if (index < 0 || index >= _locations.length) return Future<void>.value();
+    _firestore.deleteLocation(_requireUserId(), _locations[index].id);
+    return Future<void>.value();
   }
 
-  Future<void> updateLocation(int index, LocationModel updatedLocation) async {
-    if (index < 0 || index >= _locations.length) return;
-    await _firestore.updateLocation(
+  Future<void> updateLocation(int index, LocationModel updatedLocation) {
+    if (index < 0 || index >= _locations.length) return Future<void>.value();
+    _firestore.updateLocation(
       _requireUserId(),
       _locations[index].id,
       updatedLocation,
     );
+    return Future<void>.value();
   }
 
   @override

@@ -1,17 +1,54 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/supabase_storage_provider.dart';
 import '../../../core/theme/colors.dart';
 
-class MoodboardUploader extends StatelessWidget {
+class MoodboardUploader extends StatefulWidget {
   final List<String> imageUrls;
-  final VoidCallback onAddTap;
+  final ValueChanged<String> onImageAdded;
   final Function(int index) onRemove;
 
   const MoodboardUploader({
     super.key,
     required this.imageUrls,
-    required this.onAddTap,
+    required this.onImageAdded,
     required this.onRemove,
   });
+
+  @override
+  State<MoodboardUploader> createState() => _MoodboardUploaderState();
+}
+
+class _MoodboardUploaderState extends State<MoodboardUploader> {
+  bool _isUploading = false;
+
+  Future<void> _pickAndUpload() async {
+    if (_isUploading) return;
+
+    try {
+      final pickedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+      if (pickedImage == null || !mounted) return;
+
+      setState(() => _isUploading = true);
+      final imageUrl = await context.read<SupabaseStorageProvider>().uploadFile(
+        folder: 'moodboards',
+        file: File(pickedImage.path),
+      );
+      if (mounted) widget.onImageAdded(imageUrl);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Photo upload failed: $error')));
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +56,7 @@ class MoodboardUploader extends StatelessWidget {
       spacing: 12,
       runSpacing: 12,
       children: [
-
-        ...List.generate(imageUrls.length, (index) {
+        ...List.generate(widget.imageUrls.length, (index) {
           return Stack(
             children: [
               Container(
@@ -29,18 +65,18 @@ class MoodboardUploader extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   image: DecorationImage(
-                    image: NetworkImage(imageUrls[index]),
+                    image: NetworkImage(widget.imageUrls[index]),
                     fit: BoxFit.cover,
                   ),
                 ),
               ),
-              
+
               // Хрестик для видалення
               Positioned(
                 top: 0,
                 right: 0,
                 child: GestureDetector(
-                  onTap: () => onRemove(index),
+                  onTap: () => widget.onRemove(index),
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
@@ -50,7 +86,11 @@ class MoodboardUploader extends StatelessWidget {
                         BoxShadow(color: Colors.black26, blurRadius: 4),
                       ],
                     ),
-                    child: const Icon(Icons.close, size: 14, color: AppColors.primary),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
               ),
@@ -59,7 +99,7 @@ class MoodboardUploader extends StatelessWidget {
         }),
 
         GestureDetector(
-          onTap: onAddTap,
+          onTap: _isUploading ? null : _pickAndUpload,
           child: Container(
             width: 120,
             height: 100,
@@ -71,19 +111,27 @@ class MoodboardUploader extends StatelessWidget {
                 style: BorderStyle.solid,
               ),
             ),
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.camera_alt_outlined, color: AppColors.primary, size: 28),
-                SizedBox(height: 4),
-                Text(
-                  '+ Add Photo',
-                  style: TextStyle(
+                if (_isUploading)
+                  const CircularProgressIndicator()
+                else ...[
+                  const Icon(
+                    Icons.camera_alt_outlined,
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
+                    size: 28,
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '+ Add Photo',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

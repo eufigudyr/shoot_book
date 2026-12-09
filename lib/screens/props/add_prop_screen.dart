@@ -30,7 +30,7 @@ class _AddPropScreenState extends State<AddPropScreen> {
     super.dispose();
   }
 
-  void _saveProp() {
+  Future<void> _saveProp() async {
     final newProp = PropModel(
       title: _nameController.text,
       description: _notesController.text,
@@ -38,9 +38,15 @@ class _AddPropScreenState extends State<AddPropScreen> {
       imageUrl: _imageUrl ?? '',
     );
 
-    // Зберігаємо через провайдер
-    context.read<PropProvider>().addProp(newProp);
-
+    try {
+      await context.read<PropProvider>().addProp(newProp);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not save prop: $error')));
+      return;
+    }
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -73,11 +79,8 @@ class _AddPropScreenState extends State<AddPropScreen> {
           ),
           PhotoUploadField(
             imageUrl: _imageUrl,
-            onTap: () {
-              setState(() {
-                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
-              });
-            },
+            folder: 'props',
+            onImageUploaded: (imageUrl) => setState(() => _imageUrl = imageUrl),
             onRemove: () {
               setState(() {
                 _imageUrl = null;

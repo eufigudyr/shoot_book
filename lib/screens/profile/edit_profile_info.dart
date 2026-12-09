@@ -1,13 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/theme/colors.dart';
 import '../../core/widgets/inputs/def_text_field.dart';
-import '../../core/widgets/cards/profile_avatar.dart';
 import '../../core/widgets/buttons/cancel_button.dart';
 import '../../core/widgets/buttons/save_button.dart';
+import '../../core/widgets/cards/profile_avatar.dart';
 import '../../core/widgets/cards/sidebar.dart';
-import '../../core/widgets/forms/avatar_picker.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/supabase_storage_provider.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -18,8 +22,9 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
-  
+
   String? _selectedPhotoUrl;
+  bool _isUploadingPhoto = false;
 
   @override
   void initState() {
@@ -38,9 +43,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-Future<void> _handleSave() async {
+  Future<void> _handleSave() async {
     final authProvider = context.read<AppAuthProvider>();
-    
+
     final success = await authProvider.updateProfile(
       newName: _nameController.text,
       newPhotoUrl: _selectedPhotoUrl,
@@ -60,26 +65,32 @@ Future<void> _handleSave() async {
     }
   }
 
-  void _openAvatarPicker() async 
-  {
-    final selectedUrl = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const AvatarPicker(),
-    );
+  Future<void> _pickAndUploadPhoto() async {
+    if (_isUploadingPhoto) return;
 
-    if (selectedUrl != null) 
-    {
-      setState(() 
-      {
-        _selectedPhotoUrl = selectedUrl;
-      });
+    try {
+      final pickedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+      if (pickedImage == null || !mounted) return;
+
+      setState(() => _isUploadingPhoto = true);
+      final imageUrl = await context.read<SupabaseStorageProvider>().uploadFile(
+        folder: 'profiles',
+        file: File(pickedImage.path),
+      );
+      if (mounted) setState(() => _selectedPhotoUrl = imageUrl);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Photo upload failed: $error')));
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) 
-  {
+  Widget build(BuildContext context) {
     final isLoading = context.watch<AppAuthProvider>().isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -90,7 +101,10 @@ Future<void> _handleSave() async {
             child: Center(
               child: Container(
                 width: 450,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 40,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -107,35 +121,61 @@ Future<void> _handleSave() async {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     GestureDetector(
-                      onTap: _openAvatarPicker,
-                      child: ProfileAvatar(
-                        name: _nameController.text.isEmpty ? 'User' : _nameController.text,
-                        photoUrl: _selectedPhotoUrl,
-                        showEditIcon: true,
+                      onTap: _isUploadingPhoto ? null : _pickAndUploadPhoto,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          ProfileAvatar(
+                            name: _nameController.text.isEmpty
+                                ? 'User'
+                                : _nameController.text,
+                            photoUrl: _selectedPhotoUrl,
+                            showEditIcon: true,
+                          ),
+                          if (_isUploadingPhoto)
+                            Container(
+                              width: 90,
+                              height: 90,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: const CircularProgressIndicator(
+                                color: Colors.white,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 8),
-                    
+
                     TextButton(
-                      onPressed: () 
-                      {
-                        setState(() 
-                        {
-                          _selectedPhotoUrl = '';
-                        });
+                      onPressed: () {
+                        setState(() => _selectedPhotoUrl = '');
                       },
-                      child: const Text('Remove photo', style: TextStyle(color: AppColors.textGrey, fontSize: 12)),
+                      child: const Text(
+                        'Remove photo',
+                        style: TextStyle(
+                          color: AppColors.textGrey,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
 
                     const Text(
                       'Personal details',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textHeading),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textHeading,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    
+
                     DefLabeledField(
-                      label: 'Name', 
+                      label: 'Name',
                       hintText: 'Your Name',
                       controller: _nameController,
                     ),
@@ -147,11 +187,9 @@ Future<void> _handleSave() async {
                         AppCancelButton(
                           onPressed: () => Navigator.pop(context),
                         ),
-                        isLoading 
+                        isLoading
                             ? const CircularProgressIndicator()
-                            : AppSaveButton(
-                                onPressed: _handleSave,
-                              ),
+                            : AppSaveButton(onPressed: _handleSave),
                       ],
                     ),
                   ],

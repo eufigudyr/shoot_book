@@ -59,22 +59,21 @@ class PropProvider extends UserScopedProvider {
         );
   }
 
-  Future<void> addProp(PropModel prop) async {
-    await _firestore.addProp(_requireUserId(), prop);
+  Future<void> addProp(PropModel prop) {
+    _firestore.addProp(_requireUserId(), prop);
+    return Future<void>.value();
   }
 
-  Future<void> deleteProp(int index) async {
-    if (index < 0 || index >= _props.length) return;
-    await _firestore.deleteProp(_requireUserId(), _props[index].id);
+  Future<void> deleteProp(int index) {
+    if (index < 0 || index >= _props.length) return Future<void>.value();
+    _firestore.deleteProp(_requireUserId(), _props[index].id);
+    return Future<void>.value();
   }
 
-  Future<void> updateProp(int index, PropModel updatedProp) async {
-    if (index < 0 || index >= _props.length) return;
-    await _firestore.updateProp(
-      _requireUserId(),
-      _props[index].id,
-      updatedProp,
-    );
+  Future<void> updateProp(int index, PropModel updatedProp) {
+    if (index < 0 || index >= _props.length) return Future<void>.value();
+    _firestore.updateProp(_requireUserId(), _props[index].id, updatedProp);
+    return Future<void>.value();
   }
 
   @override

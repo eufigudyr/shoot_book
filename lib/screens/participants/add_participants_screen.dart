@@ -42,7 +42,7 @@ class _AddParticipantScreenState extends State<AddParticipantScreen> {
     super.dispose();
   }
 
-  void _saveParticipant() {
+  Future<void> _saveParticipant() async {
     final newParticipant = ParticipantModel(
       name: _nameController.text,
       role: _selectedRole ?? '',
@@ -51,10 +51,16 @@ class _AddParticipantScreenState extends State<AddParticipantScreen> {
       imageUrl: _imageUrl ?? '',
     );
 
-    context.read<ParticipantProvider>().addParticipant(
-          newParticipant,
-        );
-
+    try {
+      await context.read<ParticipantProvider>().addParticipant(newParticipant);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save participant: $error')),
+      );
+      return;
+    }
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -67,12 +73,8 @@ class _AddParticipantScreenState extends State<AddParticipantScreen> {
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
-          AppSaveButton(
-            onPressed: _saveParticipant,
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
+          AppSaveButton(onPressed: _saveParticipant),
         ],
       ),
 
@@ -104,11 +106,8 @@ class _AddParticipantScreenState extends State<AddParticipantScreen> {
 
           PhotoUploadField(
             imageUrl: _imageUrl,
-            onTap: () {
-              setState(() {
-                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
-              });
-            },
+            folder: 'participants',
+            onImageUploaded: (imageUrl) => setState(() => _imageUrl = imageUrl),
             onRemove: () {
               setState(() {
                 _imageUrl = null;

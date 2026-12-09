@@ -1,22 +1,60 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/supabase_storage_provider.dart';
 import '../../../core/theme/colors.dart';
 
-class PhotoUploadField extends StatelessWidget {
+class PhotoUploadField extends StatefulWidget {
   final String? imageUrl;
-  final VoidCallback onTap;
+  final String folder;
+  final ValueChanged<String> onImageUploaded;
   final VoidCallback? onRemove;
 
   const PhotoUploadField({
     super.key,
     this.imageUrl,
-    required this.onTap,
+    required this.folder,
+    required this.onImageUploaded,
     this.onRemove,
   });
 
   @override
+  State<PhotoUploadField> createState() => _PhotoUploadFieldState();
+}
+
+class _PhotoUploadFieldState extends State<PhotoUploadField> {
+  bool _isUploading = false;
+
+  Future<void> _pickAndUpload() async {
+    if (_isUploading) return;
+
+    try {
+      final pickedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+      if (pickedImage == null || !mounted) return;
+
+      setState(() => _isUploading = true);
+      final imageUrl = await context.read<SupabaseStorageProvider>().uploadFile(
+        folder: widget.folder,
+        file: File(pickedImage.path),
+      );
+      if (mounted) widget.onImageUploaded(imageUrl);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Photo upload failed: $error')));
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final normalizedImageUrl = imageUrl?.trim();
+    final normalizedImageUrl = widget.imageUrl?.trim();
     final hasImage =
         normalizedImageUrl != null && normalizedImageUrl.isNotEmpty;
 
@@ -35,7 +73,7 @@ class PhotoUploadField extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: onTap,
+            onTap: _isUploading ? null : _pickAndUpload,
             child: Stack(
               children: [
                 Container(
@@ -51,7 +89,9 @@ class PhotoUploadField extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: hasImage
+                    child: _isUploading
+                        ? const Center(child: CircularProgressIndicator())
+                        : hasImage
                         ? Image.network(
                             normalizedImageUrl,
                             fit: BoxFit.cover,
@@ -61,12 +101,12 @@ class PhotoUploadField extends StatelessWidget {
                         : _buildPlaceholder(),
                   ),
                 ),
-                if (hasImage && onRemove != null)
+                if (hasImage && widget.onRemove != null && !_isUploading)
                   Positioned(
                     top: 0,
                     right: 0,
                     child: GestureDetector(
-                      onTap: onRemove,
+                      onTap: widget.onRemove,
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(

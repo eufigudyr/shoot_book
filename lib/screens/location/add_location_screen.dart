@@ -30,7 +30,7 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
     super.dispose();
   }
 
-  void _saveLocation() {
+  Future<void> _saveLocation() async {
     final newLocation = LocationModel(
       title: _nameController.text,
       subtitle: _addressController.text,
@@ -38,9 +38,17 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
       imageUrl: _imageUrl ?? '',
     );
 
-    // Зберігаємо через провайдер
-    context.read<LocationProvider>().addLocation(newLocation);
-    
+    try {
+      await context.read<LocationProvider>().addLocation(newLocation);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save location: $error')),
+      );
+      return;
+    }
+
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -49,13 +57,11 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
     return FormScreenLayout(
       title: 'Add Location',
       activeSidebarIndex: 2,
-      
+
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          AppCancelButton(
-            onPressed: () => Navigator.pop(context),
-          ),
+          AppCancelButton(onPressed: () => Navigator.pop(context)),
           AppSaveButton(
             onPressed: () {
               _saveLocation();
@@ -68,35 +74,31 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           DefLabeledField(
             label: 'Location name',
             hintText: 'Enter location name',
             controller: _nameController,
           ),
-          
+
           // Поле адреси
           DefLabeledField(
             label: 'Address',
             hintText: 'Enter address',
             controller: _addressController,
           ),
-          
+
           // Поле фото
           PhotoUploadField(
             imageUrl: _imageUrl,
-            onTap: () {
-              setState(() {
-                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
-              });
-            },
+            folder: 'locations',
+            onImageUploaded: (imageUrl) => setState(() => _imageUrl = imageUrl),
             onRemove: () {
               setState(() {
                 _imageUrl = null;
               });
             },
           ),
-          
+
           // Поле нотаток
           DefLabeledField(
             label: 'Notes',

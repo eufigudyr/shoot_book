@@ -59,22 +59,21 @@ class ShootProvider extends UserScopedProvider {
         );
   }
 
-  Future<void> addShoot(ShootModel shoot) async {
-    await _firestore.addShoot(_requireUserId(), shoot);
+  Future<void> addShoot(ShootModel shoot) {
+    _firestore.addShoot(_requireUserId(), shoot);
+    return Future<void>.value();
   }
 
-  Future<void> deleteShoot(int index) async {
-    if (index < 0 || index >= _shoots.length) return;
-    await _firestore.deleteShoot(_requireUserId(), _shoots[index].id);
+  Future<void> deleteShoot(int index) {
+    if (index < 0 || index >= _shoots.length) return Future<void>.value();
+    _firestore.deleteShoot(_requireUserId(), _shoots[index].id);
+    return Future<void>.value();
   }
 
-  Future<void> updateShoot(int index, ShootModel updatedShoot) async {
-    if (index < 0 || index >= _shoots.length) return;
-    await _firestore.updateShoot(
-      _requireUserId(),
-      _shoots[index].id,
-      updatedShoot,
-    );
+  Future<void> updateShoot(int index, ShootModel updatedShoot) {
+    if (index < 0 || index >= _shoots.length) return Future<void>.value();
+    _firestore.updateShoot(_requireUserId(), _shoots[index].id, updatedShoot);
+    return Future<void>.value();
   }
 
   @override

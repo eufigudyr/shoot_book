@@ -59,28 +59,30 @@ class ParticipantProvider extends UserScopedProvider {
         );
   }
 
-  Future<void> addParticipant(ParticipantModel participant) async {
-    await _firestore.addParticipant(_requireUserId(), participant);
+  Future<void> addParticipant(ParticipantModel participant) {
+    _firestore.addParticipant(_requireUserId(), participant);
+    return Future<void>.value();
   }
 
-  Future<void> deleteParticipant(int index) async {
-    if (index < 0 || index >= _participants.length) return;
-    await _firestore.deleteParticipant(
-      _requireUserId(),
-      _participants[index].id,
-    );
+  Future<void> deleteParticipant(int index) {
+    if (index < 0 || index >= _participants.length) return Future<void>.value();
+    _firestore.deleteParticipant(_requireUserId(), _participants[index].id);
+    return Future<void>.value();
   }
 
   Future<void> updateParticipant(
     int index,
     ParticipantModel updatedParticipant,
-  ) async {
-    if (index < 0 || index >= _participants.length) return;
-    await _firestore.updateParticipant(
+  ) {
+    if (index < 0 || index >= _participants.length) {
+      return Future<void>.value();
+    }
+    _firestore.updateParticipant(
       _requireUserId(),
       _participants[index].id,
       updatedParticipant,
     );
+    return Future<void>.value();
   }
 
   @override

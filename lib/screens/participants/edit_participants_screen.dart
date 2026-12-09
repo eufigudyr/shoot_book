@@ -72,7 +72,7 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
     super.dispose();
   }
 
-  void _saveChanges() {
+  Future<void> _saveChanges() async {
     final updatedParticipant = ParticipantModel(
       id: widget.participantData.id,
       name: _nameController.text,
@@ -82,11 +82,20 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
       imageUrl: _imageUrl ?? '',
     );
 
-    context.read<ParticipantProvider>().updateParticipant(
-      widget.participantIndex,
-      updatedParticipant,
-    );
+    try {
+      await context.read<ParticipantProvider>().updateParticipant(
+        widget.participantIndex,
+        updatedParticipant,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update participant: $error')),
+      );
+      return;
+    }
 
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -156,11 +165,8 @@ class _EditParticipantScreenState extends State<EditParticipantScreen> {
 
           PhotoUploadField(
             imageUrl: _imageUrl,
-            onTap: () {
-              setState(() {
-                _imageUrl = 'https://images.unsplash.com/photo-1513694203232-719a280e022f';
-              });
-            },
+            folder: 'participants',
+            onImageUploaded: (imageUrl) => setState(() => _imageUrl = imageUrl),
             onRemove: () {
               setState(() {
                 _imageUrl = null;

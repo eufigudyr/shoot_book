@@ -264,7 +264,15 @@ class _EditShootScreenState extends State<EditShootScreen> {
       moodboardImages: List.from(_moodboardImages),
     );
 
-    await provider.updateShoot(index, updatedShoot);
+    try {
+      await provider.updateShoot(index, updatedShoot);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not update shoot: $error')));
+      return;
+    }
 
     if (!mounted) return;
 
@@ -481,15 +489,8 @@ class _EditShootScreenState extends State<EditShootScreen> {
 
           MoodboardUploader(
             imageUrls: _moodboardImages,
-
-            onAddTap: () {
-              setState(() {
-                _moodboardImages.add(
-                  'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=200&auto=format&fit=crop',
-                );
-              });
-            },
-
+            onImageAdded: (imageUrl) =>
+                setState(() => _moodboardImages.add(imageUrl)),
             onRemove: (index) {
               setState(() {
                 _moodboardImages.removeAt(index);
